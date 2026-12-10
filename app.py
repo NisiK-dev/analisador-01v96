@@ -31,7 +31,7 @@ def clean_mime(mime_value, fallback):
     return mime_value.split(";")[0].strip() or fallback
 
 
-def gerar_com_retry(client, contents, max_tentativas=3):
+def gerar_com_retry(client, contents, max_tentativas=2):
     ultimo_erro = None
     for tentativa in range(1, max_tentativas + 1):
         try:
@@ -47,7 +47,7 @@ def gerar_com_retry(client, contents, max_tentativas=3):
             msg = str(e)
             eh_sobrecarga = ("503" in msg) or ("UNAVAILABLE" in msg.upper()) or ("high demand" in msg.lower())
             if eh_sobrecarga and tentativa < max_tentativas:
-                time.sleep(1.5 * tentativa)
+                time.sleep(1.0)
                 continue
             raise
     raise ultimo_erro
