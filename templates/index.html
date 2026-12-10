@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Assistente Yamaha 01V96</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warn: #eab308;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .container { width: 100%; max-width: 540px; }
+    h1 { font-size: 1.3rem; margin: 0 0 4px; color: var(--accent); }
+    p.sub { font-size: 0.85rem; color: var(--muted); margin: 0 0 16px; }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 16px;
+      margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    }
+    .vu-wrapper {
+      width: 100%; height: 22px; background: #090d16; border-radius: 8px;
+      overflow: hidden; border: 1px solid #334155; margin: 10px 0;
+    }
+    .vu-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--success) 0%, var(--success) 65%, var(--warn) 85%, var(--danger) 100%);
+      transition: width 0.05s linear;
+    }
+    .vu-labels {
+      display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted);
+    }
+    .btn {
+      width: 100%; padding: 14px; border: none; border-radius: 10px;
+      font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 10px;
+    }
+    .btn-rec { background: var(--danger); color: white; }
+    .btn-stop { background: var(--warn); color: #0f172a; }
+    .btn-send { background: var(--accent); color: #0f172a; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    input[type="text"], input[type="file"] {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155;
+      background: #0f172a; color: var(--text); margin-top: 6px; font-size: 0.9rem;
+    }
+    label { font-size: 0.82rem; color: var(--muted); display: block; margin-top: 10px; }
+    audio { width: 100%; margin-top: 12px; height: 40px; }
+    .timer { text-align: center; font-size: 1.4rem; font-weight: bold; margin: 6px 0; font-variant-numeric: tabular-nums; }
+    .status { font-size: 0.85rem; color: var(--accent); text-align: center; margin-top: 8px; }
+    #resultado {
+      line-height: 1.55; font-size: 0.94rem;
+    }
+    #resultado h1, #resultado h2, #resultado h3 { color: var(--accent); font-size: 1.05rem; margin-top: 14px; }
+    #resultado strong { color: #e2e8f0; }
+    #resultado ul { padding-left: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎛️ Analisador Yamaha 01V96</h1>
+    <p class="sub">Conecte o cabo P3 na entrada de fone do celular e ajuste o PHONES LEVEL até o medidor ficar no verde/amarelo.</p>
+
+    <div class="card">
+      <div class="vu-labels">
+        <span>Silêncio</span>
+        <span>Ideal (-12dB)</span>
+        <span>Clip (0dB)</span>
+      </div>
+      <div class="vu-wrapper">
+        <div class="vu-bar" id="vuBar"></div>
+      </div>
+
+      <div class="timer" id="timer">00:00</div>
+
+      <button class="btn btn-rec" id="btnRecord">● Gravar Áudio da Mesa</button>
+      <button class="btn btn-stop" id="btnStop" style="display:none;">■ Parar Gravação</button>
+
+      <audio id="audioPreview" controls style="display:none;"></audio>
+
+      <label for="observacao">O que está tocando / objetivo (opcional):</label>
+      <input type="text" id="observacao" placeholder="Ex: Voz masculina pregando, microfone SM58, som abafado" />
+
+      <label for="fotoEq">Foto da tela de EQ da 01V96 (opcional):</label>
+      <input type="file" id="fotoEq" accept="image/*" />
+
+      <button class="btn btn-send" id="btnSend" disabled>Analisar na 01V96</button>
+      <div class="status" id="statusText"></div>
+    </div>
+
+    <div class="card" id="resultCard" style="display:none;">
+      <div id="resultado"></div>
+    </div>
+  </div>
+
+  <script>
+    let mediaRecorder;
+    let audioChunks = [];
+    let recordedBlob = null;
+    let audioCtx, analyser, source, animId;
+    let timerInterval, seconds = 0;
+
+    const btnRecord = document.getElementById("btnRecord");
+    const btnStop = document.getElementById("btnStop");
+    const btnSend = document.getElementById("btnSend");
+    const vuBar = document.getElementById("vuBar");
+    const timerEl = document.getElementById("timer");
+    const audioPreview = document.getElementById("audioPreview");
+    const statusText = document.getElementById("statusText");
+    const resultCard = document.getElementById("resultCard");
+    const resultadoEl = document.getElementById("resultado");
+
+    function updateTimer() {
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const s = String(seconds % 60).padStart(2, "0");
+      timerEl.textContent = `${m}:${s}`;
+    }
+
+    function startVUMeter(stream) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source = audioCtx.createMediaStreamSource(stream);
+      source.connect(analyser);
+
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+      function draw() {
+        analyser.getByteTimeDomainData(dataArray);
+        let peak = 0;
+        for (let i = 0; i < dataArray.length; i++) {
+          const val = Math.abs(dataArray[i] - 128) / 128;
+          if (val > peak) peak = val;
+        }
+        const percent = Math.min(100, Math.round(peak * 140));
+        vuBar.style.width = percent + "%";
+        animId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    function stopVUMeter() {
+      if (animId) cancelAnimationFrame(animId);
+      if (audioCtx) audioCtx.close();
+      vuBar.style.width = "0%";
+    }
+
+    btnRecord.addEventListener("click", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
+        });
+
+        startVUMeter(stream);
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          recordedBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType });
+          audioPreview.src = URL.createObjectURL(recordedBlob);
+          audioPreview.style.display = "block";
+          btnSend.disabled = false;
+          stream.getTracks().forEach(t => t.stop());
+          stopVUMeter();
+        };
+
+        mediaRecorder.start();
+        seconds = 0;
+        timerEl.textContent = "00:00";
+        timerInterval = setInterval(updateTimer, 1000);
+
+        btnRecord.style.display = "none";
+        btnStop.style.display = "block";
+        btnSend.disabled = true;
+        audioPreview.style.display = "none";
+        statusText.textContent = "Gravando áudio da mesa... Grave de 15 a 30 segundos.";
+      } catch (err) {
+        statusText.textContent = "Erro ao acessar entrada de áudio: " + err.message;
+      }
+    });
+
+    btnStop.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+        clearInterval(timerInterval);
+        btnStop.style.display = "none";
+        btnRecord.style.display = "block";
+        btnRecord.textContent = "● Gravar Novamente";
+        statusText.textContent = "Áudio pronto. Confira o player acima e clique em Analisar.";
+      }
+    });
+
+    btnSend.addEventListener("click", async () => {
+      if (!recordedBlob) return;
+
+      btnSend.disabled = true;
+      statusText.textContent = "Enviando áudio e analisando curva para a 01V96...";
+      resultCard.style.display = "none";
+
+      const formData = new FormData();
+      formData.append("audio", recordedBlob, "gravacao_01v96.webm");
+      formData.append("observacao", document.getElementById("observacao").value);
+
+      const fotoInput = document.getElementById("fotoEq");
+      if (fotoInput.files.length > 0) {
+        formData.append("foto_eq", fotoInput.files[0]);
+      }
+
+      try {
+        const res = await fetch("/analisar", { method: "POST", body: formData });
+        const data = await res.json();
+
+        if (data.erro) {
+          statusText.textContent = data.erro;
+        } else {
+          statusText.textContent = "Análise concluída!";
+          resultadoEl.innerHTML = marked.parse(data.resposta);
+          resultCard.style.display = "block";
+          resultCard.scrollIntoView({ behavior: "smooth" });
+        }
+      } catch (err) {
+        statusText.textContent = "Falha na conexão com o servidor: " + err.message;
+      } finally {
+        btnSend.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
