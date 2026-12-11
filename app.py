@@ -6,7 +6,11 @@ from google.genai import types
 
 app = Flask(__name__)
 
-MODELO = "gemini-2.5-flash"
+MODELOS_GOOGLE = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-3.5-flash-lite",
+]
 
 SYSTEM_PROMPT = """
 Você é um engenheiro de som ao vivo especialista na mesa digital Yamaha 01V96.
@@ -45,30 +49,40 @@ def eh_erro_temporario(exc):
     )
 
 
-def gerar_analise_gemini(audio_bytes, audio_mime, foto_bytes, foto_mime, prompt_usuario):
+def gerar_analise_google(audio_bytes, audio_mime, foto_bytes, foto_mime, prompt_usuario):
     client = get_gemini_client()
     contents = [types.Part.from_bytes(data=audio_bytes, mime_type=audio_mime)]
     if foto_bytes:
         contents.append(types.Part.from_bytes(data=foto_bytes, mime_type=foto_mime))
     contents.append(prompt_usuario)
 
-    for tentativa in range(1, 3):
-        try:
-            resp = client.models.generate_content(
-                model=MODELO,
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_PROMPT,
-                ),
-            )
-            if resp and resp.text:
-                return resp.text
-        except Exception as e:
-            if eh_erro_temporario(e) and tentativa < 2:
-                time.sleep(0.5)
-                continue
-            raise
-    return None
+    ultimo_erro = None
+    for modelo in MODELOS_GOOGLE:
+        config_kwargs = {
+            "system_instruction": SYSTEM_PROMPT,
+            "temperature": 0.3,
+        }
+        if modelo.startswith("gemini-2.5"):
+            config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+
+        for tentativa in range(1, 3):
+            try:
+                resp = client.models.generate_content(
+                    model=modelo,
+                    contents=contents,
+                    config=types.GenerateContentConfig(**config_kwargs),
+                )
+                if resp and resp.text:
+                    return resp.text, modelo
+            except Exception as e:
+                ultimo_erro = e
+                if eh_erro_temporario(e):
+                    if tentativa < 2:
+                        time.sleep(0.5)
+                        continue
+                    break
+                raise
+    raise ultimo_erro
 
 
 @app.route("/")
@@ -107,9 +121,11 @@ def analisar():
         if foto_bytes:
             prompt_usuario += "\nConsidere também a foto anexa da tela da mesa."
 
-        resposta = gerar_analise_gemini(audio_bytes, audio_mime, foto_bytes, foto_mime, prompt_usuario)
+        resposta, modelo_usado = gerar_analise_google(
+            audio_bytes, audio_mime, foto_bytes, foto_mime, prompt_usuario
+        )
         tempo_total = time.perf_counter() - t0
-        app.logger.info(f"POST /analisar concluído em {tempo_total:.2f}s (modelo={MODELO})")
+        app.logger.info(f"POST /analisar concluído em {tempo_total:.2f}s (modelo={modelo_usado})")
 
         if not resposta:
             return jsonify({"erro": "O Gemini não retornou texto na análise. Tente novamente."}), 502
