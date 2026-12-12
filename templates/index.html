@@ -33,6 +33,28 @@
       text-align: center;
       margin-bottom: 16px;
     }
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-bottom: 5px;
+    }
+    .meter-box {
+      width: 100%;
+      height: 16px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: #22c55e;
+      transition: width 60ms linear, background-color 100ms ease;
+    }
     .btn {
       width: 100%;
       padding: 12px;
@@ -105,6 +127,15 @@
     <h1>Analisador Yamaha 01V96</h1>
     <div class="sub">Grave até 10 segundos da saída da mesa e informe o que está ajustando.</div>
 
+    <div class="meter-labels">
+      <span>Silêncio</span>
+      <span>Ideal (-12dB)</span>
+      <span>Clip (0dB)</span>
+    </div>
+    <div class="meter-box">
+      <div class="meter-fill" id="meterFill"></div>
+    </div>
+
     <div class="timer" id="timer">00:00 / 00:10</div>
     <button type="button" class="btn btn-rec" id="btnRec">Gravar Áudio (máx. 10s)</button>
     <button type="button" class="btn btn-stop" id="btnStop" disabled>Parar Gravação</button>
@@ -147,6 +178,10 @@
     let autoStopTimeout = null;
     let segundos = 0;
 
+    let audioCtx = null;
+    let analyser = null;
+    let meterRaf = null;
+
     const btnRec = document.getElementById("btnRec");
     const btnStop = document.getElementById("btnStop");
     const btnAnalisar = document.getElementById("btnAnalisar");
@@ -155,6 +190,7 @@
     const statusEl = document.getElementById("status");
     const erroEl = document.getElementById("erro");
     const respostaEl = document.getElementById("resposta");
+    const meterFill = document.getElementById("meterFill");
 
     function formatarTempo(seg) {
       const s = Math.min(seg, MAX_SEGUNDOS);
@@ -172,6 +208,63 @@
       }
     }
 
+    function pararMedidor() {
+      if (meterRaf) {
+        cancelAnimationFrame(meterRaf);
+        meterRaf = null;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+        analyser = null;
+      }
+      meterFill.style.width = "0%";
+      meterFill.style.backgroundColor = "#22c55e";
+    }
+
+    function iniciarMedidor(stream) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      audioCtx = new AudioContextClass();
+      const source = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.smoothingTimeConstant = 0.7;
+      source.connect(analyser);
+
+      const dataArray = new Uint8Array(analyser.fftSize);
+
+      function atualizarBarra() {
+        if (!analyser) return;
+        analyser.getByteTimeDomainData(dataArray);
+
+        let somaQuadrados = 0;
+        for (let i = 0; i < dataArray.length; i++) {
+          const norm = (dataArray[i] - 128) / 128;
+          somaQuadrados += norm * norm;
+        }
+        const rms = Math.sqrt(somaQuadrados / dataArray.length);
+        const db = rms > 0.0001 ? 20 * Math.log10(rms) : -60;
+
+        // Mapeia de -50 dB (0%) até 0 dB (100%), com -12 dB perto de 76%
+        const pct = Math.max(0, Math.min(100, ((db + 50) / 50) * 100));
+        meterFill.style.width = `${pct.toFixed(1)}%`;
+
+        if (db >= -1.5) {
+          meterFill.style.backgroundColor = "#ef4444";
+        } else if (db >= -6) {
+          meterFill.style.backgroundColor = "#f59e0b";
+        } else {
+          meterFill.style.backgroundColor = "#22c55e";
+        }
+
+        meterRaf = requestAnimationFrame(atualizarBarra);
+      }
+
+      meterRaf = requestAnimationFrame(atualizarBarra);
+    }
+
     btnRec.addEventListener("click", async () => {
       erroEl.textContent = "";
       statusEl.textContent = "";
@@ -181,12 +274,15 @@
         audioBlob = null;
         btnAnalisar.disabled = true;
 
+        iniciarMedidor(stream);
+
         mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) chunks.push(e.data);
         };
         mediaRecorder.onstop = () => {
           limparTimers();
+          pararMedidor();
           stream.getTracks().forEach((t) => t.stop());
           audioBlob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
           if (audioBlob.size > 0) {
@@ -220,6 +316,7 @@
         }, MAX_SEGUNDOS * 1000);
       } catch (err) {
         limparTimers();
+        pararMedidor();
         btnRec.disabled = false;
         btnStop.disabled = true;
         erroEl.textContent = "Não foi possível acessar o microfone: " + err.message;
