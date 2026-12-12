@@ -253,11 +253,64 @@
       gap: 18px;
       align-items: stretch;
     }
-
     @media (max-width: 860px) {
+      .topbar {
+        padding: 10px 14px;
+        gap: 10px;
+      }
+      .brand-group {
+        gap: 10px;
+        flex: 1;
+        min-width: 0;
+      }
+      .brand-title h1 {
+        font-size: 1rem;
+      }
+      .brand-title span {
+        font-size: 0.7rem;
+        display: block;
+      }
       .grid-layout {
         grid-template-columns: 1fr;
+        gap: 14px;
       }
+      .status-block {
+        margin-left: 0;
+        width: 100%;
+      }
+      .main-wrap {
+        margin: 14px auto;
+        padding: 0 12px 28px 12px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .upload-box {
+        padding: 12px;
+        gap: 11px;
+      }
+      .brand-logo-img {
+        height: 44px;
+        max-width: 150px;
+      }
+      .logo-lockup {
+        min-height: 50px;
+        padding: 4px 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .status-desc {
+        display: none;
+      }
+      .timer-display {
+        font-size: 1.4rem;
+      }
+      .btn-action,
+      .btn-submit {
+        min-height: 44px;
+      }
+    }
       .status-block {
         margin-left: 0;
       }
@@ -797,7 +850,7 @@
                 </div>
               </div>
               <button type="button" class="clear-file" data-clear="fotoEq">Remover</button>
-              <input type="file" id="fotoEq" class="hidden-file" accept="image/*" />
+              <input type="file" id="fotoEq" class="hidden-file" accept="image/*" capture="environment" />
             </div>
 
             <div class="upload-box" id="boxGate" data-input="fotoGate">
@@ -818,7 +871,7 @@
                 </div>
               </div>
               <button type="button" class="clear-file" data-clear="fotoGate">Remover</button>
-              <input type="file" id="fotoGate" class="hidden-file" accept="image/*" />
+              <input type="file" id="fotoGate" class="hidden-file" accept="image/*" capture="environment" />
             </div>
 
             <div class="upload-box" id="boxComp" data-input="fotoComp">
@@ -839,7 +892,7 @@
                 </div>
               </div>
               <button type="button" class="clear-file" data-clear="fotoComp">Remover</button>
-              <input type="file" id="fotoComp" class="hidden-file" accept="image/*" />
+              <input type="file" id="fotoComp" class="hidden-file" accept="image/*" capture="environment" />
             </div>
           </div>
         </div>
