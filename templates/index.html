@@ -3,171 +3,835 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Assistente Yamaha 01V96</title>
+  <title>Analisador Yamaha 01V96</title>
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    :root {
+      --bg-body: #0b101b;
+      --bg-header: #0f1624;
+      --bg-card: #121927;
+      --bg-inner: #0d131f;
+      --border: #1e293b;
+      --border-dashed: #2d3b52;
+      --text-main: #f1f5f9;
+      --text-muted: #8b9bb4;
+      --accent-blue: #0ea5e9;
+      --accent-blue-hover: #0284c7;
+      --accent-red: #dc2626;
+      --accent-red-hover: #b91c1c;
+      --accent-green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
+
     body {
       margin: 0;
-      padding: 20px;
-      background: #0b1120;
-      color: #f8fafc;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #172338;
+      border: 1px solid #263754;
+      display: flex;
+      align-items: center;
       justify-content: center;
+      color: #60a5fa;
+      flex-shrink: 0;
     }
-    .container {
-      width: 100%;
-      max-width: 540px;
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 12px;
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .status-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-left: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34d399;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .status-pill.gravando {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #f87171;
+    }
+
+    .status-pill.enviando {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: rgba(14, 165, 233, 0.45);
+      color: #38bdf8;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: #182234;
+    }
+
+    .nav-btn.active {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #334155;
+    }
+
+    /* Main Container */
+    .main-wrap {
+      max-width: 1120px;
+      margin: 26px auto;
+      padding: 0 20px 40px 20px;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+      .status-block {
+        margin-left: 0;
+      }
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
     }
-    h1 {
-      font-size: 1.3rem;
-      margin: 0 0 6px 0;
-      text-align: center;
+
+    .card-title {
+      margin: 0 0 14px 0;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #f8fafc;
     }
-    .sub {
-      font-size: 0.85rem;
-      color: #94a3b8;
-      text-align: center;
-      margin-bottom: 16px;
+
+    /* Waveform Box */
+    .wave-container {
+      background: var(--bg-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 12px 8px 12px;
+      margin-bottom: 14px;
     }
-    .meter-labels {
+
+    #waveCanvas {
+      width: 100%;
+      height: 76px;
+      display: block;
+    }
+
+    .wave-ruler {
       display: flex;
       justify-content: space-between;
-      font-size: 0.75rem;
-      color: #94a3b8;
-      margin-bottom: 5px;
+      font-size: 0.68rem;
+      color: #64748b;
+      margin-top: 6px;
+      padding: 0 2px;
+      user-select: none;
     }
-    .meter-box {
-      width: 100%;
-      height: 16px;
-      background: #0f172a;
-      border: 1px solid #334155;
+
+    .level-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .level-bar-bg {
+      flex: 1;
+      height: 5px;
+      background: #1e293b;
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 10px;
     }
-    .meter-fill {
+
+    .level-bar-fill {
       height: 100%;
       width: 0%;
       background: #22c55e;
-      transition: width 60ms linear, background-color 100ms ease;
+      transition: width 50ms linear, background-color 100ms ease;
     }
-    .btn {
+
+    .timer-display {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin: 8px 0 14px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-display span {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .btn-action {
       width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: bold;
+      padding: 12px 16px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-rec {
+      background: var(--accent-red);
+      border: 1px solid #ef4444;
+      color: #ffffff;
       margin-bottom: 10px;
     }
-    .btn-rec { background: #e11d48; color: #fff; }
-    .btn-stop { background: #d97706; color: #fff; }
-    .btn-send { background: #0284c7; color: #fff; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .timer {
-      text-align: center;
-      font-size: 1.4rem;
-      font-weight: bold;
-      margin: 8px 0 12px 0;
+
+    .btn-rec:hover:not(:disabled) {
+      background: var(--accent-red-hover);
     }
-    .campo {
-      margin-bottom: 12px;
-    }
-    label {
-      display: block;
-      font-size: 0.85rem;
+
+    .btn-stop {
+      background: #1b2436;
+      border: 1px solid #2e3c56;
       color: #cbd5e1;
-      margin-bottom: 5px;
     }
-    input[type="text"], input[type="file"] {
-      width: 100%;
-      padding: 8px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
+
+    .btn-stop:hover:not(:disabled) {
+      background: #243047;
+      color: #ffffff;
     }
+
+    .btn-action:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     audio {
       width: 100%;
+      height: 36px;
+      margin-top: 12px;
+      border-radius: 8px;
+    }
+
+    /* Section 2: Contexto */
+    .search-input-wrap {
+      position: relative;
       margin-bottom: 12px;
     }
-    .status {
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--bg-inner);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 12px 11px 36px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      background: #182234;
+      border: 1px solid #28354d;
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      background: #223049;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .chip.selected {
+      background: rgba(14, 165, 233, 0.2);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    /* Section 3: Upload Cards */
+    .upload-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .upload-box {
+      background: var(--bg-inner);
+      border: 1.5px dashed var(--border-dashed);
+      border-radius: 11px;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .upload-box:hover, .upload-box.dragover {
+      border-color: var(--accent-blue);
+      background: #10192b;
+    }
+
+    .upload-box.has-file {
+      border-style: solid;
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.05);
+    }
+
+    .upload-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      background: #151f32;
+      border: 1px solid #25344f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .upload-icon-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .upload-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .upload-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 3px;
+    }
+
+    .upload-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .file-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1a2436;
+      border: 1px solid #2d3c56;
+      color: #cbd5e1;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      max-width: 100%;
+    }
+
+    .file-badge span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clear-file {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      display: none;
+    }
+
+    .upload-box.has-file .clear-file {
+      display: inline-block;
+    }
+
+    input[type="file"].hidden-file {
+      display: none;
+    }
+
+    /* Submit Area */
+    .submit-area {
+      margin-top: 22px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
+      transition: all 0.15s ease;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .submit-hint {
       text-align: center;
-      font-size: 0.9rem;
-      margin-top: 8px;
-      min-height: 20px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 9px;
+    }
+
+    /* Alerts & Result */
+    .error-box {
+      margin-top: 16px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    .result-card {
+      margin-top: 20px;
+      background: var(--bg-card);
+      border: 1px solid #263754;
+      border-radius: 14px;
+      padding: 22px;
+      display: none;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .result-header h3 {
+      margin: 0;
+      font-size: 1rem;
       color: #38bdf8;
     }
-    .erro {
-      color: #f87171;
-      font-size: 0.9rem;
-      margin-top: 8px;
-      white-space: pre-wrap;
+
+    .result-body {
+      line-height: 1.65;
+      font-size: 0.94rem;
+      color: #e2e8f0;
     }
-    .resposta {
-      margin-top: 16px;
-      background: #0f172a;
-      border: 1px solid #1e293b;
+
+    .result-body strong {
+      color: #ffffff;
+    }
+
+    /* Extra Tabs (Histórico / Guia / Ajuda) */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .history-item {
+      background: var(--bg-inner);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
-      line-height: 1.5;
-      font-size: 0.95rem;
-      white-space: pre-wrap;
-      display: none;
+      margin-bottom: 12px;
+    }
+
+    .history-meta {
+      font-size: 0.76rem;
+      color: #38bdf8;
+      margin-bottom: 6px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Analisador Yamaha 01V96</h1>
-    <div class="sub">Grave até 10 segundos da saída da mesa e informe o que está ajustando.</div>
-
-    <div class="meter-labels">
-      <span>Silêncio</span>
-      <span>Ideal (-12dB)</span>
-      <span>Clip (0dB)</span>
-    </div>
-    <div class="meter-box">
-      <div class="meter-fill" id="meterFill"></div>
-    </div>
-
-    <div class="timer" id="timer">00:00 / 00:10</div>
-    <button type="button" class="btn btn-rec" id="btnRec">Gravar Áudio (máx. 10s)</button>
-    <button type="button" class="btn btn-stop" id="btnStop" disabled>Parar Gravação</button>
-
-    <audio id="player" controls style="display:none;"></audio>
-
-    <div class="campo">
-      <label for="observacao">O que está tocando / objetivo (opcional):</label>
-      <input type="text" id="observacao" placeholder="Ex.: voz masculina, saída de fone, embolando nos graves" />
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <h1>Analisador Yamaha 01V96</h1>
+        <span>Assistente Digital de Mixagem &amp; Análise</span>
+      </div>
+      <div class="status-block">
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusPillText">Status: Pronto para Gravar</span>
+        </div>
+        <div class="status-desc" id="statusDesc">Grave até 10 segundos da saída da mesa e envie fotos da tela para análise inteligente.</div>
+      </div>
     </div>
 
-    <div class="campo">
-      <label for="fotoEq">Foto da Equalização (tela EQ na 01V96 - opcional):</label>
-      <input type="file" id="fotoEq" accept="image/*" />
-    </div>
+    <nav class="nav-links">
+      <button type="button" class="nav-btn active" data-tab="tabAnalise">Análise</button>
+      <button type="button" class="nav-btn" data-tab="tabHistorico">Histórico</button>
+      <button type="button" class="nav-btn" data-tab="tabGuia">Como Fotografar a 01V96</button>
+      <button type="button" class="nav-btn" data-tab="tabAjuda">Ajuda</button>
+    </nav>
+  </header>
 
-    <div class="campo">
-      <label for="fotoGate">Foto do Dynamics - Gate (aba GATE EDIT - opcional):</label>
-      <input type="file" id="fotoGate" accept="image/*" />
-    </div>
+  <main class="main-wrap">
+    <!-- ABA PRINCIPAL: ANÁLISE -->
+    <section id="tabAnalise" class="tab-panel active">
+      <div class="grid-layout">
+        <!-- COLUNA ESQUERDA -->
+        <div class="left-col">
+          <!-- CARD 1: CAPTURA -->
+          <div class="card">
+            <h2 class="card-title">1. Captura de Áudio (Mesa de Som)</h2>
 
-    <div class="campo">
-      <label for="fotoComp">Foto do Dynamics - Compressor (aba COMP EDIT - opcional):</label>
-      <input type="file" id="fotoComp" accept="image/*" />
-    </div>
+            <div class="wave-container">
+              <canvas id="waveCanvas" width="480" height="76"></canvas>
+              <div class="wave-ruler">
+                <span>0</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span><span>6s</span><span>7s</span><span>8s</span><span>9s</span><span>10s</span>
+              </div>
+            </div>
 
-    <button type="button" class="btn btn-send" id="btnAnalisar" disabled>Analisar na 01V96</button>
+            <div class="level-strip">
+              <span>Nível de entrada:</span>
+              <div class="level-bar-bg">
+                <div class="level-bar-fill" id="levelBar"></div>
+              </div>
+              <span id="levelDb">Silêncio</span>
+            </div>
 
-    <div class="status" id="status"></div>
-    <div class="erro" id="erro"></div>
-    <div class="resposta" id="resposta"></div>
-  </div>
+            <div class="timer-display" id="timerDisplay">00:00 <span>/ 00:10</span></div>
+
+            <button type="button" class="btn-action btn-rec" id="btnRec">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="9" y="2" width="6" height="11" rx="3"/>
+                <path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8"/>
+              </svg>
+              Gravar Áudio (máx. 10s)
+            </button>
+
+            <button type="button" class="btn-action btn-stop" id="btnStop" disabled>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="5" y="5" width="14" height="14" rx="2"/>
+              </svg>
+              Parar Gravação
+            </button>
+
+            <audio id="audioPlayer" controls style="display:none;"></audio>
+          </div>
+
+          <!-- CARD 2: CONTEXTO -->
+          <div class="card">
+            <h2 class="card-title">2. O que está tocando / Objetivo (Opcional)</h2>
+
+            <div class="search-input-wrap">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input type="text" class="text-input" id="observacao" placeholder="Ex.: voz masculina, saída de fone, embolando nos graves" />
+            </div>
+
+            <div class="chips-wrap" id="chipsWrap">
+              <button type="button" class="chip" data-tag="Voz Masculina">Voz Masculina</button>
+              <button type="button" class="chip" data-tag="Voz Feminina">Voz Feminina</button>
+              <button type="button" class="chip" data-tag="Violão">Violão</button>
+              <button type="button" class="chip" data-tag="Bumbo">Bumbo</button>
+              <button type="button" class="chip" data-tag="Grave Embolado">Grave Embolado</button>
+              <button type="button" class="chip" data-tag="Sibilância">Sibilância</button>
+              <button type="button" class="chip" data-tag="Saída de Fone">Saída de Fone</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUNA DIREITA: FOTOS -->
+        <div class="card">
+          <h2 class="card-title">3. Fotos da Mesa Yamaha 01V96 (Opcional)</h2>
+
+          <div class="upload-list">
+            <!-- FOTO EQ -->
+            <div class="upload-box" id="boxEq" data-input="fotoEq">
+              <div class="upload-icon-box" id="prevEq">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="14" rx="2"/>
+                  <path d="M7 14v-3M11 14V8M15 14v-5M19 14v-2"/>
+                </svg>
+              </div>
+              <div class="upload-info">
+                <div class="upload-title">Foto da Equalização (Tela EQ na 01V96)</div>
+                <div class="upload-sub">Arraste ou clique para enviar foto da tela de EQ</div>
+                <div class="file-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                  </svg>
+                  <span id="nameEq">Nenhum arquivo escolhido</span>
+                </div>
+              </div>
+              <button type="button" class="clear-file" data-clear="fotoEq" title="Remover foto">Remover</button>
+              <input type="file" id="fotoEq" class="hidden-file" accept="image/*" />
+            </div>
+
+            <!-- FOTO GATE -->
+            <div class="upload-box" id="boxGate" data-input="fotoGate">
+              <div class="upload-icon-box" id="prevGate">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="14" rx="2"/>
+                  <path d="M6 14h4l3-6h5"/>
+                </svg>
+              </div>
+              <div class="upload-info">
+                <div class="upload-title">Foto do Dynamics - Gate (Aba GATE EDIT)</div>
+                <div class="upload-sub">Envie foto da tela de Gate Edit</div>
+                <div class="file-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                  </svg>
+                  <span id="nameGate">Nenhum arquivo escolhido</span>
+                </div>
+              </div>
+              <button type="button" class="clear-file" data-clear="fotoGate" title="Remover foto">Remover</button>
+              <input type="file" id="fotoGate" class="hidden-file" accept="image/*" />
+            </div>
+
+            <!-- FOTO COMP -->
+            <div class="upload-box" id="boxComp" data-input="fotoComp">
+              <div class="upload-icon-box" id="prevComp">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="3" y="4" width="18" height="14" rx="2"/>
+                  <path d="M6 15l6-5 6-2"/>
+                </svg>
+              </div>
+              <div class="upload-info">
+                <div class="upload-title">Foto do Dynamics - Compressor (Aba COMP EDIT)</div>
+                <div class="upload-sub">Envie foto da tela de Comp Edit</div>
+                <div class="file-badge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                  </svg>
+                  <span id="nameComp">Nenhum arquivo escolhido</span>
+                </div>
+              </div>
+              <button type="button" class="clear-file" data-clear="fotoComp" title="Remover foto">Remover</button>
+              <input type="file" id="fotoComp" class="hidden-file" accept="image/*" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTÃO PRINCIPAL -->
+      <div class="submit-area">
+        <button type="button" class="btn-submit" id="btnAnalisar" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>
+          </svg>
+          Analisar na 01V96
+        </button>
+        <div class="submit-hint">A análise processará o áudio e as configurações das telas para sugerir correções.</div>
+      </div>
+
+      <div class="error-box" id="errorBox"></div>
+
+      <div class="result-card" id="resultCard">
+        <div class="result-header">
+          <h3>Diagnóstico e Ajustes Recomendados na Yamaha 01V96</h3>
+          <button type="button" class="chip" id="btnCopiar">Copiar resposta</button>
+        </div>
+        <div class="result-body" id="resultBody"></div>
+      </div>
+    </section>
+
+    <!-- ABA HISTÓRICO -->
+    <section id="tabHistorico" class="tab-panel">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h2 class="card-title" style="margin:0;">Histórico Local de Análises</h2>
+          <button type="button" class="chip" id="btnLimparHist">Limpar histórico</button>
+        </div>
+        <div id="historicoLista" style="color:var(--text-muted);font-size:0.88rem;">
+          Nenhuma análise salva neste navegador ainda.
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA GUIA -->
+    <section id="tabGuia" class="tab-panel">
+      <div class="info-grid">
+        <div class="card">
+          <h2 class="card-title">1. Tela de Equalização (EQ)</h2>
+          <p style="font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
+            Selecione o canal desejado (ex.: <strong>CH1</strong>), pressione o botão físico <strong>EQ</strong> ou <strong>VIEW</strong> e fotografe o visor de frente, mostrando a curva e os valores de <strong>FREQ</strong>, <strong>GAIN</strong> e <strong>Q</strong>.
+          </p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">2. Dynamics — Gate (GATE EDIT)</h2>
+          <p style="font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
+            Pressione o botão <strong>DYNAMICS</strong> até selecionar a aba <strong>GATE EDIT</strong> no visor. Fotografe de modo que dê para ler <strong>THRESHOLD</strong>, <strong>RANGE</strong>, <strong>ATTACK</strong>, <strong>HOLD</strong> e <strong>DECAY</strong>.
+          </p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">3. Dynamics — Compressor (COMP EDIT)</h2>
+          <p style="font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
+            Pressione <strong>DYNAMICS</strong> novamente até abrir a aba <strong>COMP EDIT</strong>. Fotografe mostrando <strong>THRESHOLD</strong>, <strong>RATIO</strong>, <strong>ATTACK</strong>, <strong>RELEASE</strong> e <strong>OUT GAIN</strong>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA AJUDA -->
+    <section id="tabAjuda" class="tab-panel">
+      <div class="card">
+        <h2 class="card-title">Como obter a melhor análise</h2>
+        <ul style="font-size:0.88rem;color:var(--text-muted);line-height:1.7;padding-left:20px;">
+          <li>Grave entre <strong>5 e 10 segundos</strong> de áudio limpo vindo da saída de fone ou barramento da mesa, mantendo o nível na faixa verde/amarela (sem clipar no vermelho).</li>
+          <li>Use as tags rápidas (como <em>Voz Masculina</em> ou <em>Grave Embolado</em>) para dizer à IA o que você está ouvindo na sala.</li>
+          <li>Anexe a foto da tela <strong>EQ</strong> sempre que já houver cortes ou reforços feitos no canal, para evitar ajustes duplicados.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
 
   <script>
     const MAX_SEGUNDOS = 10;
@@ -180,22 +844,75 @@
 
     let audioCtx = null;
     let analyser = null;
-    let meterRaf = null;
+    let waveRaf = null;
+    let waveHistory = [];
 
     const btnRec = document.getElementById("btnRec");
     const btnStop = document.getElementById("btnStop");
     const btnAnalisar = document.getElementById("btnAnalisar");
-    const timerEl = document.getElementById("timer");
-    const player = document.getElementById("player");
-    const statusEl = document.getElementById("status");
-    const erroEl = document.getElementById("erro");
-    const respostaEl = document.getElementById("resposta");
-    const meterFill = document.getElementById("meterFill");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const audioPlayer = document.getElementById("audioPlayer");
+    const statusPill = document.getElementById("statusPill");
+    const statusPillText = document.getElementById("statusPillText");
+    const statusDesc = document.getElementById("statusDesc");
+    const errorBox = document.getElementById("errorBox");
+    const resultCard = document.getElementById("resultCard");
+    const resultBody = document.getElementById("resultBody");
+    const levelBar = document.getElementById("levelBar");
+    const levelDb = document.getElementById("levelDb");
+    const canvas = document.getElementById("waveCanvas");
+    const ctx = canvas.getContext("2d");
 
-    function formatarTempo(seg) {
-      const s = Math.min(seg, MAX_SEGUNDOS);
-      return `00:${String(s).padStart(2, "0")} / 00:10`;
+    function setStatus(estado, titulo, desc) {
+      statusPill.className = "status-pill" + (estado ? " " + estado : "");
+      statusPillText.textContent = titulo;
+      if (desc) statusDesc.textContent = desc;
     }
+
+    function formatarTimer(seg) {
+      const s = Math.min(seg, MAX_SEGUNDOS);
+      timerDisplay.innerHTML = `00:${String(s).padStart(2, "0")} <span>/ 00:10</span>`;
+    }
+
+    function desenharOnda(amostras = []) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Linha central
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      const totalBarras = 96;
+      const step = w / totalBarras;
+      const barWidth = Math.max(2, step * 0.48);
+
+      for (let i = 0; i < totalBarras; i++) {
+        const amp = amostras[i] !== undefined ? amostras[i] : 0.04;
+        const barH = Math.max(3, amp * (h * 0.88));
+        const x = i * step + (step - barWidth) / 2;
+        const y = (h - barH) / 2;
+
+        ctx.fillStyle = amostras[i] !== undefined ? "#60a5fa" : "#26354d";
+        ctx.fillRect(x, y, barWidth, barH);
+      }
+
+      // Cursor vertical inicial ou atual
+      const posIdx = Math.min(amostras.length, totalBarras - 1);
+      const cursorX = posIdx * step + 1;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cursorX, 4);
+      ctx.lineTo(cursorX, h - 4);
+      ctx.stroke();
+    }
+
+    desenharOnda();
 
     function limparTimers() {
       if (timerInterval) {
@@ -208,21 +925,22 @@
       }
     }
 
-    function pararMedidor() {
-      if (meterRaf) {
-        cancelAnimationFrame(meterRaf);
-        meterRaf = null;
+    function pararVisualizacao() {
+      if (waveRaf) {
+        cancelAnimationFrame(waveRaf);
+        waveRaf = null;
       }
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;
         analyser = null;
       }
-      meterFill.style.width = "0%";
-      meterFill.style.backgroundColor = "#22c55e";
+      levelBar.style.width = "0%";
+      levelBar.style.backgroundColor = "#22c55e";
+      levelDb.textContent = "Silêncio";
     }
 
-    function iniciarMedidor(stream) {
+    function iniciarVisualizacao(stream) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
 
@@ -230,51 +948,64 @@
       const source = audioCtx.createMediaStreamSource(stream);
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 512;
-      analyser.smoothingTimeConstant = 0.7;
+      analyser.smoothingTimeConstant = 0.65;
       source.connect(analyser);
 
       const dataArray = new Uint8Array(analyser.fftSize);
+      waveHistory = [];
+      let ultimoPush = 0;
 
-      function atualizarBarra() {
+      function loop(ts) {
         if (!analyser) return;
         analyser.getByteTimeDomainData(dataArray);
 
-        let somaQuadrados = 0;
+        let soma = 0;
+        let pico = 0;
         for (let i = 0; i < dataArray.length; i++) {
-          const norm = (dataArray[i] - 128) / 128;
-          somaQuadrados += norm * norm;
+          const v = Math.abs((dataArray[i] - 128) / 128);
+          soma += v * v;
+          if (v > pico) pico = v;
         }
-        const rms = Math.sqrt(somaQuadrados / dataArray.length);
+        const rms = Math.sqrt(soma / dataArray.length);
         const db = rms > 0.0001 ? 20 * Math.log10(rms) : -60;
-
-        // Mapeia de -50 dB (0%) até 0 dB (100%), com -12 dB perto de 76%
         const pct = Math.max(0, Math.min(100, ((db + 50) / 50) * 100));
-        meterFill.style.width = `${pct.toFixed(1)}%`;
 
-        if (db >= -1.5) {
-          meterFill.style.backgroundColor = "#ef4444";
-        } else if (db >= -6) {
-          meterFill.style.backgroundColor = "#f59e0b";
+        levelBar.style.width = `${pct.toFixed(1)}%`;
+        if (db >= -2) {
+          levelBar.style.backgroundColor = "#ef4444";
+          levelDb.textContent = "Clip (0dB)";
+        } else if (db >= -14) {
+          levelBar.style.backgroundColor = "#22c55e";
+          levelDb.textContent = `Ideal (${db.toFixed(0)}dB)`;
         } else {
-          meterFill.style.backgroundColor = "#22c55e";
+          levelBar.style.backgroundColor = "#38bdf8";
+          levelDb.textContent = `${db.toFixed(0)}dB`;
         }
 
-        meterRaf = requestAnimationFrame(atualizarBarra);
+        if (ts - ultimoPush >= 100) {
+          ultimoPush = ts;
+          const normAmp = Math.min(1, Math.max(0.05, pico * 1.4));
+          waveHistory.push(normAmp);
+          if (waveHistory.length > 96) waveHistory.shift();
+          desenharOnda(waveHistory);
+        }
+
+        waveRaf = requestAnimationFrame(loop);
       }
 
-      meterRaf = requestAnimationFrame(atualizarBarra);
+      waveRaf = requestAnimationFrame(loop);
     }
 
     btnRec.addEventListener("click", async () => {
-      erroEl.textContent = "";
-      statusEl.textContent = "";
+      errorBox.style.display = "none";
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         chunks = [];
         audioBlob = null;
         btnAnalisar.disabled = true;
+        audioPlayer.style.display = "none";
 
-        iniciarMedidor(stream);
+        iniciarVisualizacao(stream);
 
         mediaRecorder = new MediaRecorder(stream);
         mediaRecorder.ondataavailable = (e) => {
@@ -282,16 +1013,19 @@
         };
         mediaRecorder.onstop = () => {
           limparTimers();
-          pararMedidor();
+          pararVisualizacao();
           stream.getTracks().forEach((t) => t.stop());
+
           audioBlob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
           if (audioBlob.size > 0) {
-            player.src = URL.createObjectURL(audioBlob);
-            player.style.display = "block";
+            audioPlayer.src = URL.createObjectURL(audioBlob);
+            audioPlayer.style.display = "block";
             btnAnalisar.disabled = false;
-            statusEl.textContent = "Gravação pronta (até 10s).";
+            setStatus("", "Status: Áudio Capturado", "Áudio pronto. Anexe fotos opcionais da 01V96 e clique em Analisar.");
           } else {
-            erroEl.textContent = "Áudio vazio. Grave novamente.";
+            errorBox.textContent = "O áudio gravado ficou vazio. Verifique o cabo/microfone e tente novamente.";
+            errorBox.style.display = "block";
+            setStatus("", "Status: Pronto para Gravar");
           }
           btnRec.disabled = false;
           btnStop.disabled = true;
@@ -299,14 +1033,14 @@
 
         mediaRecorder.start();
         segundos = 0;
-        timerEl.textContent = formatarTempo(0);
+        formatarTimer(0);
         btnRec.disabled = true;
         btnStop.disabled = false;
-        statusEl.textContent = "Gravando... para automaticamente em 10s.";
+        setStatus("gravando", "Status: Gravando...", "Capturando áudio da mesa (para automaticamente em 10s).");
 
         timerInterval = setInterval(() => {
           segundos += 1;
-          timerEl.textContent = formatarTempo(segundos);
+          formatarTimer(segundos);
         }, 1000);
 
         autoStopTimeout = setTimeout(() => {
@@ -316,10 +1050,11 @@
         }, MAX_SEGUNDOS * 1000);
       } catch (err) {
         limparTimers();
-        pararMedidor();
+        pararVisualizacao();
         btnRec.disabled = false;
         btnStop.disabled = true;
-        erroEl.textContent = "Não foi possível acessar o microfone: " + err.message;
+        errorBox.textContent = "Não foi possível acessar o microfone: " + err.message;
+        errorBox.style.display = "block";
       }
     });
 
@@ -329,18 +1064,159 @@
       }
     });
 
+    // Chips rápidos
+    document.querySelectorAll(".chip[data-tag]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const input = document.getElementById("observacao");
+        const tag = chip.dataset.tag;
+        const atual = input.value.trim();
+        chip.classList.toggle("selected");
+
+        if (!atual) {
+          input.value = tag.toLowerCase();
+        } else if (!atual.toLowerCase().includes(tag.toLowerCase())) {
+          input.value = `${atual}, ${tag.toLowerCase()}`;
+        }
+      });
+    });
+
+    // Upload boxes (click + drag & drop + preview)
+    function configurarUpload(boxId, inputId, nameId, prevId, defaultSvg) {
+      const box = document.getElementById(boxId);
+      const input = document.getElementById(inputId);
+      const nameEl = document.getElementById(nameId);
+      const prevEl = document.getElementById(prevId);
+
+      function atualizarArquivo(file) {
+        if (!file) {
+          box.classList.remove("has-file");
+          nameEl.textContent = "Nenhum arquivo escolhido";
+          prevEl.innerHTML = defaultSvg;
+          return;
+        }
+        box.classList.add("has-file");
+        nameEl.textContent = file.name;
+        const url = URL.createObjectURL(file);
+        prevEl.innerHTML = `<img src="${url}" alt="Prévia" />`;
+      }
+
+      box.addEventListener("click", (e) => {
+        if (e.target.closest(".clear-file")) return;
+        input.click();
+      });
+
+      input.addEventListener("change", () => {
+        atualizarArquivo(input.files[0]);
+      });
+
+      box.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        box.classList.add("dragover");
+      });
+
+      box.addEventListener("dragleave", () => {
+        box.classList.remove("dragover");
+      });
+
+      box.addEventListener("drop", (e) => {
+        e.preventDefault();
+        box.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          input.files = e.dataTransfer.files;
+          atualizarArquivo(e.dataTransfer.files[0]);
+        }
+      });
+
+      const clearBtn = box.querySelector(".clear-file");
+      clearBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        input.value = "";
+        atualizarArquivo(null);
+      });
+    }
+
+    configurarUpload(
+      "boxEq", "fotoEq", "nameEq", "prevEq",
+      document.getElementById("prevEq").innerHTML
+    );
+    configurarUpload(
+      "boxGate", "fotoGate", "nameGate", "prevGate",
+      document.getElementById("prevGate").innerHTML
+    );
+    configurarUpload(
+      "boxComp", "fotoComp", "nameComp", "prevComp",
+      document.getElementById("prevComp").innerHTML
+    );
+
+    // Formatação simples de negrito e quebras de linha na resposta
+    function formatarMarkdownSimples(texto) {
+      return texto
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function salvarHistorico(obs, texto) {
+      try {
+        const lista = JSON.parse(localStorage.getItem("hist_01v96") || "[]");
+        lista.unshift({
+          data: new Date().toLocaleString("pt-BR"),
+          obs: obs || "Sem observação",
+          texto,
+        });
+        localStorage.setItem("hist_01v96", JSON.stringify(lista.slice(0, 15)));
+      } catch (_) {}
+    }
+
+    function renderizarHistorico() {
+      const container = document.getElementById("historicoLista");
+      try {
+        const lista = JSON.parse(localStorage.getItem("hist_01v96") || "[]");
+        if (!lista.length) {
+          container.innerHTML = "Nenhuma análise salva neste navegador ainda.";
+          return;
+        }
+        container.innerHTML = lista.map((item) => `
+          <div class="history-item">
+            <div class="history-meta">${item.data} • ${item.obs}</div>
+            <div style="font-size:0.86rem;line-height:1.5;color:#e2e8f0;">${formatarMarkdownSimples(item.texto)}</div>
+          </div>
+        `).join("");
+      } catch (_) {}
+    }
+
+    document.getElementById("btnLimparHist").addEventListener("click", () => {
+      localStorage.removeItem("hist_01v96");
+      renderizarHistorico();
+    });
+
+    // Navegação entre abas
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.getElementById(target).classList.add("active");
+        if (target === "tabHistorico") renderizarHistorico();
+      });
+    });
+
+    // Envio para /analisar
     btnAnalisar.addEventListener("click", async () => {
       if (!audioBlob) return;
-      erroEl.textContent = "";
-      respostaEl.style.display = "none";
-      respostaEl.textContent = "";
+      errorBox.style.display = "none";
+      resultCard.style.display = "none";
       btnAnalisar.disabled = true;
-      statusEl.textContent = "Enviando para o Gemini...";
+      setStatus("enviando", "Status: Analisando...", "Enviando áudio e telas da 01V96 para diagnóstico...");
 
       try {
         const formData = new FormData();
+        const obsVal = document.getElementById("observacao").value.trim();
         formData.append("audio", audioBlob, "gravacao.webm");
-        formData.append("observacao", document.getElementById("observacao").value.trim());
+        formData.append("observacao", obsVal);
 
         const fotoEq = document.getElementById("fotoEq").files[0];
         const fotoGate = document.getElementById("fotoGate").files[0];
@@ -357,17 +1233,31 @@
         const data = await resp.json();
 
         if (!resp.ok || data.erro) {
-          erroEl.textContent = data.erro || "Erro ao processar análise.";
+          errorBox.textContent = data.erro || "Erro ao processar análise.";
+          errorBox.style.display = "block";
+          setStatus("", "Status: Erro na Análise", "Verifique a mensagem abaixo e tente novamente.");
         } else {
-          respostaEl.textContent = data.resposta;
-          respostaEl.style.display = "block";
-          statusEl.textContent = "Análise concluída!";
+          resultBody.innerHTML = formatarMarkdownSimples(data.resposta);
+          resultCard.style.display = "block";
+          salvarHistorico(obsVal, data.resposta);
+          setStatus("", "Status: Análise Concluída", "Confira as recomendações abaixo para ajustar na Yamaha 01V96.");
+          resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
         }
       } catch (err) {
-        erroEl.textContent = "Falha de rede ao enviar análise: " + err.message;
+        errorBox.textContent = "Falha de rede ao enviar análise: " + err.message;
+        errorBox.style.display = "block";
+        setStatus("", "Status: Falha de Conexão");
       } finally {
         btnAnalisar.disabled = false;
       }
+    });
+
+    document.getElementById("btnCopiar").addEventListener("click", () => {
+      navigator.clipboard.writeText(resultBody.innerText).then(() => {
+        const btn = document.getElementById("btnCopiar");
+        btn.textContent = "Copiado!";
+        setTimeout(() => { btn.textContent = "Copiar resposta"; }, 1800);
+      });
     });
   </script>
 </body>
