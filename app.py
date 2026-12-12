@@ -99,6 +99,11 @@ def gerar_analise_google(audio_bytes, audio_mime, imagens, prompt_usuario):
     raise ultimo_erro
 
 
+@app.route("/ping", methods=["GET"])
+def ping():
+    return jsonify({"status": "ok"}), 200
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
