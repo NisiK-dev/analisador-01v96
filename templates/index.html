@@ -3,22 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Analisador Yamaha 01V96</title>
+  <title>Sonoplasta Digital - Yamaha 01V96</title>
   <style>
     :root {
-      --bg-body: #0b101b;
-      --bg-header: #0f1624;
-      --bg-card: #121927;
-      --bg-inner: #0d131f;
-      --border: #1e293b;
-      --border-dashed: #2d3b52;
+      --bg-body: #090f18;
+      --bg-header: #0b131e;
+      --bg-card: #0e1724;
+      --bg-inner: #09101a;
+      --border: #1a283b;
+      --border-dashed: #273952;
       --text-main: #f1f5f9;
-      --text-muted: #8b9bb4;
-      --accent-blue: #0ea5e9;
-      --accent-blue-hover: #0284c7;
+      --text-muted: #8a9bb3;
+      --accent-green: #10896b;
+      --accent-green-hover: #0d7359;
       --accent-red: #dc2626;
       --accent-red-hover: #b91c1c;
-      --accent-green: #10b981;
     }
 
     * {
@@ -37,7 +36,7 @@
     .topbar {
       background: var(--bg-header);
       border-bottom: 1px solid var(--border);
-      padding: 14px 28px;
+      padding: 12px 26px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -52,28 +51,51 @@
       flex-wrap: wrap;
     }
 
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: #172338;
-      border: 1px solid #263754;
+    .emblem-badge {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: #60a5fa;
-      flex-shrink: 0;
+      background: #101d2e;
+      border: 1px solid #233852;
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-width: 96px;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .emblem-top {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #e2e8f0;
+    }
+
+    .emblem-main {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+    }
+
+    .emblem-sub {
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #64748b;
+      margin-top: 2px;
     }
 
     .brand-title h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      color: #f8fafc;
     }
 
     .brand-title span {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
@@ -81,17 +103,17 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      margin-left: 12px;
+      margin-left: 10px;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(16, 185, 129, 0.14);
+      background: rgba(16, 185, 129, 0.13);
       border: 1px solid rgba(16, 185, 129, 0.35);
       color: #34d399;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       padding: 3px 10px;
       border-radius: 999px;
@@ -105,27 +127,27 @@
     }
 
     .status-pill.enviando {
-      background: rgba(14, 165, 233, 0.16);
-      border-color: rgba(14, 165, 233, 0.45);
-      color: #38bdf8;
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
     }
 
     .status-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: currentColor;
     }
 
     .status-desc {
-      font-size: 0.78rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
     }
 
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -133,36 +155,36 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 500;
-      padding: 7px 13px;
-      border-radius: 8px;
+      padding: 6px 12px;
+      border-radius: 7px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .nav-btn:hover {
       color: var(--text-main);
-      background: #182234;
+      background: #142031;
     }
 
     .nav-btn.active {
-      background: #1e293b;
+      background: #18273b;
       color: #ffffff;
-      border-color: #334155;
+      border-color: #293e59;
     }
 
     /* Main Container */
     .main-wrap {
       max-width: 1120px;
-      margin: 26px auto;
-      padding: 0 20px 40px 20px;
+      margin: 24px auto;
+      padding: 0 20px 36px 20px;
     }
 
     .grid-layout {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      gap: 18px;
       align-items: stretch;
     }
 
@@ -178,45 +200,44 @@
     .left-col {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 18px 20px;
     }
 
     .card-title {
-      margin: 0 0 14px 0;
-      font-size: 0.98rem;
+      margin: 0 0 12px 0;
+      font-size: 0.94rem;
       font-weight: 600;
-      color: #f8fafc;
+      color: #f1f5f9;
     }
 
     /* Waveform Box */
     .wave-container {
       background: var(--bg-inner);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 12px 8px 12px;
-      margin-bottom: 14px;
+      border-radius: 9px;
+      padding: 10px 12px 7px 12px;
+      margin-bottom: 10px;
     }
 
     #waveCanvas {
       width: 100%;
-      height: 76px;
+      height: 74px;
       display: block;
     }
 
     .wave-ruler {
       display: flex;
       justify-content: space-between;
-      font-size: 0.68rem;
-      color: #64748b;
-      margin-top: 6px;
+      font-size: 0.66rem;
+      color: #5b6d85;
+      margin-top: 5px;
       padding: 0 2px;
       user-select: none;
     }
@@ -225,16 +246,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       gap: 10px;
     }
 
     .level-bar-bg {
       flex: 1;
-      height: 5px;
-      background: #1e293b;
+      height: 4px;
+      background: #162233;
       border-radius: 999px;
       overflow: hidden;
     }
@@ -248,10 +269,10 @@
 
     .timer-display {
       text-align: center;
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       font-weight: 700;
       letter-spacing: 0.04em;
-      margin: 8px 0 14px 0;
+      margin: 6px 0 12px 0;
       font-variant-numeric: tabular-nums;
     }
 
@@ -262,9 +283,9 @@
 
     .btn-action {
       width: 100%;
-      padding: 12px 16px;
-      border-radius: 9px;
-      font-size: 0.92rem;
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -278,7 +299,7 @@
       background: var(--accent-red);
       border: 1px solid #ef4444;
       color: #ffffff;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
     .btn-rec:hover:not(:disabled) {
@@ -286,37 +307,37 @@
     }
 
     .btn-stop {
-      background: #1b2436;
-      border: 1px solid #2e3c56;
+      background: #141e2e;
+      border: 1px solid #24344d;
       color: #cbd5e1;
     }
 
     .btn-stop:hover:not(:disabled) {
-      background: #243047;
+      background: #1b283d;
       color: #ffffff;
     }
 
     .btn-action:disabled {
-      opacity: 0.5;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
     audio {
       width: 100%;
-      height: 36px;
-      margin-top: 12px;
+      height: 34px;
+      margin-top: 10px;
       border-radius: 8px;
     }
 
     /* Section 2: Contexto */
     .search-input-wrap {
       position: relative;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .search-icon {
       position: absolute;
-      left: 12px;
+      left: 11px;
       top: 50%;
       transform: translateY(-50%);
       color: #64748b;
@@ -327,83 +348,82 @@
       width: 100%;
       background: var(--bg-inner);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 11px 12px 11px 36px;
+      border-radius: 8px;
+      padding: 9px 12px 9px 34px;
       color: var(--text-main);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       outline: none;
     }
 
     .text-input:focus {
-      border-color: var(--accent-blue);
+      border-color: #2dd4bf;
     }
 
     .chips-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
     }
 
     .chip {
-      background: #182234;
-      border: 1px solid #28354d;
+      background: #131d2c;
+      border: 1px solid #223249;
       color: #cbd5e1;
-      font-size: 0.74rem;
-      padding: 5px 10px;
-      border-radius: 7px;
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 6px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     .chip:hover {
-      background: #223049;
-      border-color: #3b82f6;
+      background: #1b293e;
+      border-color: #34d399;
       color: #ffffff;
     }
 
     .chip.selected {
-      background: rgba(14, 165, 233, 0.2);
-      border-color: #38bdf8;
-      color: #7dd3fc;
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #34d399;
+      color: #6ee7b7;
     }
 
     /* Section 3: Upload Cards */
     .upload-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .upload-box {
       background: var(--bg-inner);
       border: 1.5px dashed var(--border-dashed);
-      border-radius: 11px;
-      padding: 15px 16px;
+      border-radius: 10px;
+      padding: 13px 15px;
       display: flex;
       align-items: center;
-      gap: 15px;
+      gap: 14px;
       cursor: pointer;
       transition: all 0.15s ease;
-      position: relative;
     }
 
     .upload-box:hover, .upload-box.dragover {
-      border-color: var(--accent-blue);
-      background: #10192b;
+      border-color: #34d399;
+      background: #0d1826;
     }
 
     .upload-box.has-file {
       border-style: solid;
       border-color: #10b981;
-      background: rgba(16, 185, 129, 0.05);
+      background: rgba(16, 185, 129, 0.06);
     }
 
     .upload-icon-box {
-      width: 52px;
-      height: 52px;
-      border-radius: 10px;
-      background: #151f32;
-      border: 1px solid #25344f;
+      width: 48px;
+      height: 48px;
+      border-radius: 9px;
+      background: #111c2c;
+      border: 1px solid #21324a;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -424,27 +444,27 @@
     }
 
     .upload-title {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: #f1f5f9;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .upload-sub {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .file-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #1a2436;
-      border: 1px solid #2d3c56;
+      background: #152030;
+      border: 1px solid #25364f;
       color: #cbd5e1;
-      font-size: 0.75rem;
-      padding: 4px 10px;
+      font-size: 0.73rem;
+      padding: 3px 9px;
       border-radius: 6px;
       max-width: 100%;
     }
@@ -459,7 +479,7 @@
       background: transparent;
       border: none;
       color: #f87171;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       cursor: pointer;
       padding: 4px 6px;
       display: none;
@@ -475,29 +495,29 @@
 
     /* Submit Area */
     .submit-area {
-      margin-top: 22px;
+      margin-top: 18px;
     }
 
     .btn-submit {
       width: 100%;
-      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
-      border: 1px solid #38bdf8;
+      background: linear-gradient(180deg, #139a79 0%, #0e7a5f 100%);
+      border: 1px solid #1fb892;
       color: #ffffff;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
-      padding: 14px 20px;
-      border-radius: 10px;
+      padding: 13px 20px;
+      border-radius: 9px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
+      gap: 9px;
+      box-shadow: 0 4px 14px rgba(16, 137, 107, 0.3);
       transition: all 0.15s ease;
     }
 
     .btn-submit:hover:not(:disabled) {
-      filter: brightness(1.07);
+      filter: brightness(1.08);
     }
 
     .btn-submit:disabled {
@@ -508,30 +528,30 @@
 
     .submit-hint {
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
-      margin-top: 9px;
+      margin-top: 8px;
     }
 
     /* Alerts & Result */
     .error-box {
-      margin-top: 16px;
+      margin-top: 14px;
       background: rgba(220, 38, 38, 0.12);
       border: 1px solid rgba(239, 68, 68, 0.4);
       color: #fca5a5;
       padding: 12px 16px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       display: none;
       white-space: pre-wrap;
     }
 
     .result-card {
-      margin-top: 20px;
+      margin-top: 18px;
       background: var(--bg-card);
-      border: 1px solid #263754;
-      border-radius: 14px;
-      padding: 22px;
+      border: 1px solid #22354e;
+      border-radius: 12px;
+      padding: 20px;
       display: none;
     }
 
@@ -540,27 +560,23 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+      padding-bottom: 10px;
       margin-bottom: 14px;
     }
 
     .result-header h3 {
       margin: 0;
-      font-size: 1rem;
-      color: #38bdf8;
+      font-size: 0.96rem;
+      color: #34d399;
     }
 
     .result-body {
       line-height: 1.65;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       color: #e2e8f0;
     }
 
-    .result-body strong {
-      color: #ffffff;
-    }
-
-    /* Extra Tabs (Histórico / Guia / Ajuda) */
+    /* Extra Tabs */
     .tab-panel {
       display: none;
     }
@@ -584,8 +600,8 @@
     }
 
     .history-meta {
-      font-size: 0.76rem;
-      color: #38bdf8;
+      font-size: 0.75rem;
+      color: #34d399;
       margin-bottom: 6px;
     }
   </style>
@@ -593,14 +609,14 @@
 <body>
   <header class="topbar">
     <div class="brand-group">
-      <div class="brand-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-          <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>
-        </svg>
+      <div class="emblem-badge" aria-label="Nova Esperança">
+        <span class="emblem-top">NOVA</span>
+        <span class="emblem-main">ESPERANÇA</span>
+        <span class="emblem-sub">•••</span>
       </div>
       <div class="brand-title">
-        <h1>Analisador Yamaha 01V96</h1>
-        <span>Assistente Digital de Mixagem &amp; Análise</span>
+        <h1>Sonoplasta Digital</h1>
+        <span>Assistente de Áudio &amp; Mixagem • Yamaha 01V96</span>
       </div>
       <div class="status-block">
         <div class="status-pill" id="statusPill">
@@ -620,17 +636,14 @@
   </header>
 
   <main class="main-wrap">
-    <!-- ABA PRINCIPAL: ANÁLISE -->
     <section id="tabAnalise" class="tab-panel active">
       <div class="grid-layout">
-        <!-- COLUNA ESQUERDA -->
         <div class="left-col">
-          <!-- CARD 1: CAPTURA -->
           <div class="card">
             <h2 class="card-title">1. Captura de Áudio (Mesa de Som)</h2>
 
             <div class="wave-container">
-              <canvas id="waveCanvas" width="480" height="76"></canvas>
+              <canvas id="waveCanvas" width="480" height="74"></canvas>
               <div class="wave-ruler">
                 <span>0</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span><span>6s</span><span>7s</span><span>8s</span><span>9s</span><span>10s</span>
               </div>
@@ -647,7 +660,7 @@
             <div class="timer-display" id="timerDisplay">00:00 <span>/ 00:10</span></div>
 
             <button type="button" class="btn-action btn-rec" id="btnRec">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                 <rect x="9" y="2" width="6" height="11" rx="3"/>
                 <path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8"/>
               </svg>
@@ -655,7 +668,7 @@
             </button>
 
             <button type="button" class="btn-action btn-stop" id="btnStop" disabled>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
                 <rect x="5" y="5" width="14" height="14" rx="2"/>
               </svg>
               Parar Gravação
@@ -664,12 +677,11 @@
             <audio id="audioPlayer" controls style="display:none;"></audio>
           </div>
 
-          <!-- CARD 2: CONTEXTO -->
           <div class="card">
             <h2 class="card-title">2. O que está tocando / Objetivo (Opcional)</h2>
 
             <div class="search-input-wrap">
-              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
               </svg>
               <input type="text" class="text-input" id="observacao" placeholder="Ex.: voz masculina, saída de fone, embolando nos graves" />
@@ -687,15 +699,13 @@
           </div>
         </div>
 
-        <!-- COLUNA DIREITA: FOTOS -->
         <div class="card">
           <h2 class="card-title">3. Fotos da Mesa Yamaha 01V96 (Opcional)</h2>
 
           <div class="upload-list">
-            <!-- FOTO EQ -->
             <div class="upload-box" id="boxEq" data-input="fotoEq">
               <div class="upload-icon-box" id="prevEq">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                   <rect x="3" y="4" width="18" height="14" rx="2"/>
                   <path d="M7 14v-3M11 14V8M15 14v-5M19 14v-2"/>
                 </svg>
@@ -704,20 +714,19 @@
                 <div class="upload-title">Foto da Equalização (Tela EQ na 01V96)</div>
                 <div class="upload-sub">Arraste ou clique para enviar foto da tela de EQ</div>
                 <div class="file-badge">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
                   </svg>
                   <span id="nameEq">Nenhum arquivo escolhido</span>
                 </div>
               </div>
-              <button type="button" class="clear-file" data-clear="fotoEq" title="Remover foto">Remover</button>
+              <button type="button" class="clear-file" data-clear="fotoEq">Remover</button>
               <input type="file" id="fotoEq" class="hidden-file" accept="image/*" />
             </div>
 
-            <!-- FOTO GATE -->
             <div class="upload-box" id="boxGate" data-input="fotoGate">
               <div class="upload-icon-box" id="prevGate">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                   <rect x="3" y="4" width="18" height="14" rx="2"/>
                   <path d="M6 14h4l3-6h5"/>
                 </svg>
@@ -726,20 +735,19 @@
                 <div class="upload-title">Foto do Dynamics - Gate (Aba GATE EDIT)</div>
                 <div class="upload-sub">Envie foto da tela de Gate Edit</div>
                 <div class="file-badge">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
                   </svg>
                   <span id="nameGate">Nenhum arquivo escolhido</span>
                 </div>
               </div>
-              <button type="button" class="clear-file" data-clear="fotoGate" title="Remover foto">Remover</button>
+              <button type="button" class="clear-file" data-clear="fotoGate">Remover</button>
               <input type="file" id="fotoGate" class="hidden-file" accept="image/*" />
             </div>
 
-            <!-- FOTO COMP -->
             <div class="upload-box" id="boxComp" data-input="fotoComp">
               <div class="upload-icon-box" id="prevComp">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                   <rect x="3" y="4" width="18" height="14" rx="2"/>
                   <path d="M6 15l6-5 6-2"/>
                 </svg>
@@ -748,26 +756,25 @@
                 <div class="upload-title">Foto do Dynamics - Compressor (Aba COMP EDIT)</div>
                 <div class="upload-sub">Envie foto da tela de Comp Edit</div>
                 <div class="file-badge">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
                   </svg>
                   <span id="nameComp">Nenhum arquivo escolhido</span>
                 </div>
               </div>
-              <button type="button" class="clear-file" data-clear="fotoComp" title="Remover foto">Remover</button>
+              <button type="button" class="clear-file" data-clear="fotoComp">Remover</button>
               <input type="file" id="fotoComp" class="hidden-file" accept="image/*" />
             </div>
           </div>
         </div>
       </div>
 
-      <!-- BOTÃO PRINCIPAL -->
       <div class="submit-area">
         <button type="button" class="btn-submit" id="btnAnalisar" disabled>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
             <path d="M3 12h3l2-6 4 12 3-9 2 3h4"/>
           </svg>
-          Analisar na 01V96
+          Clique aqui para analisar
         </button>
         <div class="submit-hint">A análise processará o áudio e as configurações das telas para sugerir correções.</div>
       </div>
@@ -783,7 +790,6 @@
       </div>
     </section>
 
-    <!-- ABA HISTÓRICO -->
     <section id="tabHistorico" class="tab-panel">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -796,38 +802,36 @@
       </div>
     </section>
 
-    <!-- ABA GUIA -->
     <section id="tabGuia" class="tab-panel">
       <div class="info-grid">
         <div class="card">
           <h2 class="card-title">1. Tela de Equalização (EQ)</h2>
           <p style="font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
-            Selecione o canal desejado (ex.: <strong>CH1</strong>), pressione o botão físico <strong>EQ</strong> ou <strong>VIEW</strong> e fotografe o visor de frente, mostrando a curva e os valores de <strong>FREQ</strong>, <strong>GAIN</strong> e <strong>Q</strong>.
+            Selecione o canal desejado (ex.: <strong>CH1</strong>), abra a tela <strong>EQ</strong> e fotografe de frente mostrando a curva e os valores de <strong>FREQ</strong>, <strong>GAIN</strong> e <strong>Q</strong>.
           </p>
         </div>
         <div class="card">
           <h2 class="card-title">2. Dynamics — Gate (GATE EDIT)</h2>
           <p style="font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
-            Pressione o botão <strong>DYNAMICS</strong> até selecionar a aba <strong>GATE EDIT</strong> no visor. Fotografe de modo que dê para ler <strong>THRESHOLD</strong>, <strong>RANGE</strong>, <strong>ATTACK</strong>, <strong>HOLD</strong> e <strong>DECAY</strong>.
+            Aperte <strong>DYNAMICS</strong> até abrir a aba <strong>GATE EDIT</strong> e fotografe mostrando <strong>THRESHOLD</strong>, <strong>RANGE</strong>, <strong>ATTACK</strong>, <strong>HOLD</strong> e <strong>DECAY</strong>.
           </p>
         </div>
         <div class="card">
           <h2 class="card-title">3. Dynamics — Compressor (COMP EDIT)</h2>
           <p style="font-size:0.86rem;color:var(--text-muted);line-height:1.5;">
-            Pressione <strong>DYNAMICS</strong> novamente até abrir a aba <strong>COMP EDIT</strong>. Fotografe mostrando <strong>THRESHOLD</strong>, <strong>RATIO</strong>, <strong>ATTACK</strong>, <strong>RELEASE</strong> e <strong>OUT GAIN</strong>.
+            Aperte <strong>DYNAMICS</strong> até abrir a aba <strong>COMP EDIT</strong> e fotografe mostrando <strong>THRESHOLD</strong>, <strong>RATIO</strong>, <strong>ATTACK</strong>, <strong>RELEASE</strong> e <strong>OUT GAIN</strong>.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- ABA AJUDA -->
     <section id="tabAjuda" class="tab-panel">
       <div class="card">
         <h2 class="card-title">Como obter a melhor análise</h2>
         <ul style="font-size:0.88rem;color:var(--text-muted);line-height:1.7;padding-left:20px;">
-          <li>Grave entre <strong>5 e 10 segundos</strong> de áudio limpo vindo da saída de fone ou barramento da mesa, mantendo o nível na faixa verde/amarela (sem clipar no vermelho).</li>
-          <li>Use as tags rápidas (como <em>Voz Masculina</em> ou <em>Grave Embolado</em>) para dizer à IA o que você está ouvindo na sala.</li>
-          <li>Anexe a foto da tela <strong>EQ</strong> sempre que já houver cortes ou reforços feitos no canal, para evitar ajustes duplicados.</li>
+          <li>Grave até <strong>10 segundos</strong> da saída da mesa com o nível na faixa verde/amarela (sem estourar no vermelho).</li>
+          <li>Use o campo de contexto ou as tags rápidas para informar o instrumento/voz ou o problema percebido.</li>
+          <li>Envie as fotos das telas da <strong>01V96</strong> sempre que quiser que a IA leve em conta os ajustes atuais.</li>
         </ul>
       </div>
     </section>
@@ -879,8 +883,7 @@
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // Linha central
-      ctx.strokeStyle = "#1e293b";
+      ctx.strokeStyle = "#182436";
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(0, h / 2);
@@ -889,19 +892,18 @@
 
       const totalBarras = 96;
       const step = w / totalBarras;
-      const barWidth = Math.max(2, step * 0.48);
+      const barWidth = Math.max(2, step * 0.45);
 
       for (let i = 0; i < totalBarras; i++) {
         const amp = amostras[i] !== undefined ? amostras[i] : 0.04;
-        const barH = Math.max(3, amp * (h * 0.88));
+        const barH = Math.max(3, amp * (h * 0.86));
         const x = i * step + (step - barWidth) / 2;
         const y = (h - barH) / 2;
 
-        ctx.fillStyle = amostras[i] !== undefined ? "#60a5fa" : "#26354d";
+        ctx.fillStyle = amostras[i] !== undefined ? "#7dd3fc" : "#25354c";
         ctx.fillRect(x, y, barWidth, barH);
       }
 
-      // Cursor vertical inicial ou atual
       const posIdx = Math.min(amostras.length, totalBarras - 1);
       const cursorX = posIdx * step + 1;
       ctx.strokeStyle = "#38bdf8";
@@ -1021,9 +1023,9 @@
             audioPlayer.src = URL.createObjectURL(audioBlob);
             audioPlayer.style.display = "block";
             btnAnalisar.disabled = false;
-            setStatus("", "Status: Áudio Capturado", "Áudio pronto. Anexe fotos opcionais da 01V96 e clique em Analisar.");
+            setStatus("", "Status: Áudio Capturado", "Áudio pronto. Anexe fotos opcionais da 01V96 e clique para analisar.");
           } else {
-            errorBox.textContent = "O áudio gravado ficou vazio. Verifique o cabo/microfone e tente novamente.";
+            errorBox.textContent = "O áudio gravado ficou vazio. Grave novamente.";
             errorBox.style.display = "block";
             setStatus("", "Status: Pronto para Gravar");
           }
@@ -1064,7 +1066,6 @@
       }
     });
 
-    // Chips rápidos
     document.querySelectorAll(".chip[data-tag]").forEach((chip) => {
       chip.addEventListener("click", () => {
         const input = document.getElementById("observacao");
@@ -1080,7 +1081,6 @@
       });
     });
 
-    // Upload boxes (click + drag & drop + preview)
     function configurarUpload(boxId, inputId, nameId, prevId, defaultSvg) {
       const box = document.getElementById(boxId);
       const input = document.getElementById(inputId);
@@ -1127,28 +1127,17 @@
         }
       });
 
-      const clearBtn = box.querySelector(".clear-file");
-      clearBtn.addEventListener("click", (e) => {
+      box.querySelector(".clear-file").addEventListener("click", (e) => {
         e.stopPropagation();
         input.value = "";
         atualizarArquivo(null);
       });
     }
 
-    configurarUpload(
-      "boxEq", "fotoEq", "nameEq", "prevEq",
-      document.getElementById("prevEq").innerHTML
-    );
-    configurarUpload(
-      "boxGate", "fotoGate", "nameGate", "prevGate",
-      document.getElementById("prevGate").innerHTML
-    );
-    configurarUpload(
-      "boxComp", "fotoComp", "nameComp", "prevComp",
-      document.getElementById("prevComp").innerHTML
-    );
+    configurarUpload("boxEq", "fotoEq", "nameEq", "prevEq", document.getElementById("prevEq").innerHTML);
+    configurarUpload("boxGate", "fotoGate", "nameGate", "prevGate", document.getElementById("prevGate").innerHTML);
+    configurarUpload("boxComp", "fotoComp", "nameComp", "prevComp", document.getElementById("prevComp").innerHTML);
 
-    // Formatação simples de negrito e quebras de linha na resposta
     function formatarMarkdownSimples(texto) {
       return texto
         .replace(/&/g, "&amp;")
@@ -1192,7 +1181,6 @@
       renderizarHistorico();
     });
 
-    // Navegação entre abas
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
@@ -1204,7 +1192,6 @@
       });
     });
 
-    // Envio para /analisar
     btnAnalisar.addEventListener("click", async () => {
       if (!audioBlob) return;
       errorBox.style.display = "none";
