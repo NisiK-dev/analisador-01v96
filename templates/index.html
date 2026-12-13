@@ -860,7 +860,7 @@
     </div>
 
     <div class="menu-container">
-            <button type="button" id="btnInstallApp" class="btn-install-app" title="Instalar Sonoplasta Digital no celular">
+            <button type="button" id="btnInstallApp" onclick="window.__abrirInstalacaoApp()" class="btn-install-app" title="Instalar Sonoplasta Digital no celular">
         <span>⬇ Instalar App</span>
       </button>
 <button type="button" class="dots-btn" id="dotsBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="dropdownMenu">
@@ -1539,6 +1539,68 @@
       <button type="button" id="closeInstallGuide" class="install-modal-close">Entendi</button>
     </div>
   </div>
+
+
+<script>
+(function() {
+  window.__sonoplastaInstallPrompt = null;
+
+  window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    window.__sonoplastaInstallPrompt = e;
+  });
+
+  window.__abrirInstalacaoApp = async function() {
+    var promptEvent = window.__sonoplastaInstallPrompt;
+    if (promptEvent && typeof promptEvent.prompt === "function") {
+      try {
+        promptEvent.prompt();
+        await promptEvent.userChoice;
+      } catch (err) {}
+      window.__sonoplastaInstallPrompt = null;
+      return;
+    }
+
+    var modal = document.getElementById("installGuideModal");
+    var stepsEl = document.getElementById("installGuideSteps");
+    if (stepsEl) {
+      var ua = navigator.userAgent || "";
+      if (/iPhone|iPad|iPod/i.test(ua)) {
+        stepsEl.innerHTML =
+          "<li>Toque em <strong>Compartilhar</strong> (quadrado com seta para cima) no Safari.</li>" +
+          "<li>Toque em <strong>Adicionar à Tela de Início</strong>.</li>" +
+          "<li>Confirme em <strong>Adicionar</strong>.</li>";
+      } else {
+        stepsEl.innerHTML =
+          "<li>Toque no <strong>menu do navegador</strong> (3 pontinhos ou 3 tracinhos).</li>" +
+          "<li>Toque em <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li>" +
+          "<li>Confirme em <strong>Instalar</strong>.</li>";
+      }
+    }
+    if (modal) {
+      modal.style.display = "flex";
+    }
+  };
+
+  function ligarBotao() {
+    var btn = document.getElementById("btnInstallApp");
+    if (!btn) return;
+    var isStandalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    if (isStandalone) {
+      btn.style.display = "none";
+      return;
+    }
+    btn.style.display = "inline-flex";
+    btn.setAttribute("onclick", "window.__abrirInstalacaoApp()");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ligarBotao);
+  } else {
+    ligarBotao();
+  }
+})();
+</script>
 
 </body>
 </html>
