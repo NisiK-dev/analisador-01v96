@@ -836,11 +836,40 @@
       border-radius: 8px;
       cursor: pointer;
     }
+  
+/* ajuste-logo-botao-lado */
+
+    .brand-logo-img,
+    .logo-lockup img {
+      height: 62px !important;
+      width: auto !important;
+      max-width: 190px !important;
+      object-fit: contain !important;
+    }
+    .logo-lockup {
+      min-height: 68px !important;
+      padding: 4px 10px !important;
+    }
+    .brand-group {
+      display: flex !important;
+      align-items: center !important;
+      flex-wrap: wrap !important;
+      gap: 10px !important;
+    }
+    #btnInstallApp,
+    .btn-install-app {
+      order: 2;
+      margin-left: 4px;
+    }
+
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand-group">
+        <button type="button" id="btnInstallApp" onclick="window.__abrirInstalacaoApp()" class="btn-install-app" title="Instalar Sonoplasta Digital no celular">
+        <span>⬇ Instalar App</span>
+      </button>
       <div class="logo-lockup" aria-label="Nova Esperança em Cristo">
         <img src="/static/img/logo-nova-esperanca.jpg" alt="Nova Esperança em Cristo" class="brand-logo-img" />
       </div>
@@ -860,9 +889,7 @@
     </div>
 
     <div class="menu-container">
-            <button type="button" id="btnInstallApp" onclick="window.__abrirInstalacaoApp()" class="btn-install-app" title="Instalar Sonoplasta Digital no celular">
-        <span>⬇ Instalar App</span>
-      </button>
+            
 <button type="button" class="dots-btn" id="dotsBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="dropdownMenu">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <path d="M4 6h16" />
@@ -1536,7 +1563,7 @@
       <h3 id="installGuideTitle">Instalar Sonoplasta Digital</h3>
       <p id="installGuideIntro">Siga estes passos rápidos no seu celular:</p>
       <ol id="installGuideSteps"></ol>
-      <button type="button" id="closeInstallGuide" class="install-modal-close">Entendi</button>
+      <button type="button" id="closeInstallGuide" class="install-modal-close" onclick="var m=document.getElementById(\'installGuideModal\');if(m){m.style.display=\'none\';m.classList.remove(\'open\',\'active\',\'show\');}">Entendi</button>
     </div>
   </div>
 
