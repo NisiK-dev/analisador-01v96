@@ -867,9 +867,7 @@
 <body>
   <header class="topbar">
     <div class="brand-group">
-        <button type="button" id="btnInstallApp" onclick="window.__abrirInstalacaoApp()" class="btn-install-app" title="Instalar Sonoplasta Digital no celular">
-        <span>⬇ Instalar App</span>
-      </button>
+        
       <div class="logo-lockup" aria-label="Nova Esperança em Cristo">
         <img src="/static/img/logo-nova-esperanca.jpg" alt="Nova Esperança em Cristo" class="brand-logo-img" />
       </div>
@@ -899,6 +897,7 @@
       </button>
 
       <nav class="dropdown-menu" id="dropdownMenu" role="menu">
+          <button type="button" id="menuInstallAppBtn" onclick="window.__abrirInstalacaoApp && window.__abrirInstalacaoApp()" style="width:100%;text-align:left;background:#10896b;color:#ffffff;border:1px solid #2dd4bf;border-radius:8px;padding:9px 12px;font-weight:700;font-size:0.84rem;cursor:pointer;margin-bottom:6px;">⬇ Instalar App</button>
         <button type="button" class="nav-btn active" data-tab="tabAnalise" role="menuitem">Análise</button>
         <button type="button" class="nav-btn" data-tab="tabHistorico" role="menuitem">Histórico</button>
         <button type="button" class="nav-btn" data-tab="tabGuia" role="menuitem">Como Fotografar a 01V96</button>
@@ -1563,7 +1562,7 @@
       <h3 id="installGuideTitle">Instalar Sonoplasta Digital</h3>
       <p id="installGuideIntro">Siga estes passos rápidos no seu celular:</p>
       <ol id="installGuideSteps"></ol>
-      <button type="button" id="closeInstallGuide" class="install-modal-close" onclick="var m=document.getElementById(\'installGuideModal\');if(m){m.style.display=\'none\';m.classList.remove(\'open\',\'active\',\'show\');}">Entendi</button>
+      <button type="button" id="closeInstallGuide" class="install-modal-close" onclick="window.location.assign(\'/\')">Entendi</button>
     </div>
   </div>
 
