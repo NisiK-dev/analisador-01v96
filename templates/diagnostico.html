@@ -281,6 +281,31 @@
       padding: 16px;
       font-size: 0.9rem;
     }
+  
+    .loader-eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 26px;
+      margin-bottom: 12px;
+    }
+    .loader-eq-bar {
+      width: 5px;
+      height: 8px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #34d399, #38bdf8);
+      animation: pulsaBarraDiag01v96 0.9s ease-in-out infinite;
+    }
+    .loader-eq-bar:nth-child(2) { animation-delay: 0.12s; }
+    .loader-eq-bar:nth-child(3) { animation-delay: 0.24s; }
+    .loader-eq-bar:nth-child(4) { animation-delay: 0.36s; }
+    .loader-eq-bar:nth-child(5) { animation-delay: 0.48s; }
+    @keyframes pulsaBarraDiag01v96 {
+      0%, 100% { height: 6px; opacity: 0.55; }
+      50% { height: 26px; opacity: 1; }
+    }
+
   </style>
 </head>
 <body>
@@ -295,6 +320,13 @@
   <main class="container">
     <div id="estadoCarregando" class="loading-card">
       <div class="spinner"></div>
+      <div class="loader-eq-bars" aria-hidden="true">
+        <span class="loader-eq-bar"></span>
+        <span class="loader-eq-bar"></span>
+        <span class="loader-eq-bar"></span>
+        <span class="loader-eq-bar"></span>
+        <span class="loader-eq-bar"></span>
+      </div>
       <div style="font-weight:700;font-size:1rem;margin-bottom:6px;">Carregando diagnóstico da 01V96...</div>
       <div style="color:#94a3b8;font-size:0.84rem;">Preparando análise e parâmetros por etapas.</div>
     </div>
@@ -361,23 +393,25 @@
         const limpo = (txt || "").trim();
         if (!limpo) return [{ nome: "Parâmetros", html: "<p>Sem parâmetros listados.</p>" }];
         const idxDyn = limpo.search(/(?:^|\n)(?:#+\s*)?(?:.*DYNAMICS|.*COMP\s*EDIT|.*GATE\s*EDIT|.*COMPRESSOR|.*GATE)/i);
-        if (idxDyn > 0) {
-          const pEq = limpo.slice(0, idxDyn).trim();
-          const pDyn = limpo.slice(idxDyn).trim();
-          const sub = [];
-          if (pEq) sub.push({ nome: "EQ (Equalização)", html: blocoHtml(pEq) });
-          if (pDyn) sub.push({ nome: "Dynamics (COMP / GATE)", html: blocoHtml(pDyn) });
-          if (sub.length) return sub;
+        const pEq = idxDyn > 0 ? limpo.slice(0, idxDyn).trim() : limpo;
+        const pDyn = idxDyn > 0 ? limpo.slice(idxDyn).trim() : "";
+
+        const sub = [];
+        if (pEq) {
+          const idxAltosEq = pEq.search(/(?:^|\n)\s*[-*•]?\s*\*\*?(?:H-MID|HIGH|ATT)\b/i);
+          if (idxAltosEq > 0) {
+            const pEqBaixo = pEq.slice(0, idxAltosEq).trim();
+            const pEqAlto = pEq.slice(idxAltosEq).trim();
+            if (pEqBaixo) sub.push({ nome: "EQ • LOW / L-MID", html: blocoHtml(pEqBaixo) });
+            if (pEqAlto) sub.push({ nome: "EQ • H-MID / HIGH / ATT", html: blocoHtml(pEqAlto) });
+          } else {
+            sub.push({ nome: "EQ (Equalização)", html: blocoHtml(pEq) });
+          }
         }
-        const itens = limpo.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        if (itens.length > 3) {
-          const m = Math.ceil(itens.length / 2);
-          return [
-            { nome: "Parte A", html: blocoHtml(itens.slice(0, m).join("\n")) },
-            { nome: "Parte B", html: blocoHtml(itens.slice(m).join("\n")) }
-          ];
+        if (pDyn) {
+          sub.push({ nome: "Dynamics (COMP / GATE)", html: blocoHtml(pDyn) });
         }
-        return [{ nome: "Parâmetros", html: blocoHtml(limpo) }];
+        return sub.length ? sub : [{ nome: "Parâmetros", html: blocoHtml(limpo) }];
       }
 
       function dividirEtapas(texto) {

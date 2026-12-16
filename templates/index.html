@@ -896,6 +896,91 @@
   display: block;
 }
 
+  
+/* loader-criativo-01v96 */
+.analise-loader-box {
+  margin-top: 12px;
+  background: #0b1524;
+  border: 1px solid #224263;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: none;
+}
+.analise-loader-box.ativo {
+  display: block;
+}
+.loader-top-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.loader-ring {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid rgba(45, 212, 191, 0.2);
+  border-top-color: #2dd4bf;
+  border-right-color: #38bdf8;
+  animation: giro01v96 0.85s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes giro01v96 {
+  to { transform: rotate(360deg); }
+}
+.loader-eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+  margin-left: auto;
+}
+.loader-eq-bar {
+  width: 4px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #34d399, #38bdf8);
+  animation: pulsaBarra01v96 0.9s ease-in-out infinite;
+}
+.loader-eq-bar:nth-child(2) { animation-delay: 0.12s; }
+.loader-eq-bar:nth-child(3) { animation-delay: 0.24s; }
+.loader-eq-bar:nth-child(4) { animation-delay: 0.36s; }
+.loader-eq-bar:nth-child(5) { animation-delay: 0.48s; }
+@keyframes pulsaBarra01v96 {
+  0%, 100% { height: 5px; opacity: 0.55; }
+  50% { height: 22px; opacity: 1; }
+}
+.loader-progress-track {
+  width: 100%;
+  height: 6px;
+  background: #132238;
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+.loader-progress-fill {
+  height: 100%;
+  width: 38%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #2dd4bf, #38bdf8);
+  animation: barraDesliza01v96 1.35s ease-in-out infinite;
+}
+@keyframes barraDesliza01v96 {
+  0% { transform: translateX(-110%); width: 45%; }
+  50% { width: 65%; }
+  100% { transform: translateX(260%); width: 45%; }
+}
+.loader-status-msg {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+.loader-status-sub {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
   </style>
 </head>
 <body>
@@ -1092,6 +1177,25 @@
         <div class="submit-hint">A análise processará o áudio e as configurações das telas para sugerir correções.</div>
       </div>
 
+      <div class="analise-loader-box" id="analiseLoaderBox" aria-live="polite">
+        <div class="loader-top-row">
+          <div class="loader-ring"></div>
+          <div>
+            <div class="loader-status-msg" id="loaderMsgPrincipal">Processando áudio e telas da Yamaha 01V96...</div>
+            <div class="loader-status-sub">Medindo frequências, dinâmica e parâmetros visuais</div>
+          </div>
+          <div class="loader-eq-bars" aria-hidden="true">
+            <span class="loader-eq-bar"></span>
+            <span class="loader-eq-bar"></span>
+            <span class="loader-eq-bar"></span>
+            <span class="loader-eq-bar"></span>
+            <span class="loader-eq-bar"></span>
+          </div>
+        </div>
+        <div class="loader-progress-track">
+          <div class="loader-progress-fill"></div>
+        </div>
+      </div>
       <div class="error-box" id="errorBox"></div>
 
       <div class="result-card" id="resultCard">
@@ -1993,5 +2097,31 @@
 })();
 </script>
 
+<script>
+(function() {
+  const btnAnalisarEl = document.getElementById("btnAnalisar");
+  const loaderBox = document.getElementById("analiseLoaderBox");
+  if (!btnAnalisarEl || !loaderBox) return;
+
+  btnAnalisarEl.addEventListener("click", function() {
+    if (btnAnalisarEl.disabled) return;
+    loaderBox.classList.add("ativo");
+  }, true);
+
+  const origFetch = window.fetch;
+  window.fetch = async function(input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const ehAnalise = url.indexOf("/analisar") !== -1;
+    if (ehAnalise) loaderBox.classList.add("ativo");
+    try {
+      return await origFetch.call(this, input, init);
+    } finally {
+      if (ehAnalise) {
+        setTimeout(() => loaderBox.classList.remove("ativo"), 400);
+      }
+    }
+  };
+})();
+</script>
 </body>
 </html>
