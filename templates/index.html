@@ -2535,26 +2535,7 @@ audio {
     </div>
   </div>
 
-<div class="analise-loader-box" id="analiseLoaderBox" aria-live="polite" style="display:none;">
-  <div class="analise-loader-card">
-    <div class="loader-top-row">
-      <div class="loader-ring"></div>
-      <div>
-        <div class="loader-status-msg" id="loaderMsgPrincipal">Analisando som da Yamaha 01V96...</div>
-        <div class="loader-status-sub">Lendo áudio e parâmetros da mesa</div>
-      </div>
-      <div class="loader-eq-bars" aria-hidden="true">
-        <span class="loader-eq-bar"></span>
-        <span class="loader-eq-bar"></span>
-        <span class="loader-eq-bar"></span>
-        <span class="loader-eq-bar"></span>
-        <span class="loader-eq-bar"></span>
-      </div>
-    </div>
-    <div class="loader-progress-track">
-      <div class="loader-progress-fill"></div>
-    </div>
-  </div>
+
 </div>
 <script>
 (function() {
@@ -2591,6 +2572,47 @@ audio {
         setTimeout(esconderLoader, 350);
       }
     }
+  };
+})();
+</script>
+<div id="modalCarregando01v96" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,18,0.8);backdrop-filter:blur(4px);" aria-live="polite">
+  <div style="width:100%;max-width:350px;background:#0b1524;border:1px solid #2b4c70;border-radius:16px;padding:20px 18px;box-shadow:0 18px 44px rgba(0,0,0,0.65);">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <div style="width:30px;height:30px;border-radius:50%;border:3px solid rgba(45,212,191,0.2);border-top-color:#2dd4bf;border-right-color:#38bdf8;animation:giroModal01v96 0.85s linear infinite;flex-shrink:0;"></div>
+      <div>
+        <div style="font-size:0.88rem;font-weight:700;color:#f8fafc;">Analisando som da Yamaha 01V96...</div>
+        <div style="font-size:0.74rem;color:#94a3b8;margin-top:2px;">Processando áudio e parâmetros</div>
+      </div>
+    </div>
+    <div style="width:100%;height:6px;background:#132238;border-radius:999px;overflow:hidden;">
+      <div style="height:100%;width:45%;border-radius:999px;background:linear-gradient(90deg,#10b981,#2dd4bf,#38bdf8);animation:barraModal01v96 1.3s ease-in-out infinite;"></div>
+    </div>
+  </div>
+</div>
+<style>
+@keyframes giroModal01v96 { to { transform: rotate(360deg); } }
+@keyframes barraModal01v96 {
+  0% { transform: translateX(-110%); }
+  50% { width: 65%; }
+  100% { transform: translateX(250%); }
+}
+</style>
+<script>
+(function() {
+  const m = document.getElementById("modalCarregando01v96");
+  const btn = document.getElementById("btnAnalisar");
+  if (!m) return;
+  function abrirM() { m.style.display = "flex"; }
+  function fecharM() { m.style.display = "none"; }
+  fecharM();
+  if (btn) btn.addEventListener("click", () => { if (!btn.disabled) abrirM(); }, true);
+  const origF = window.fetch;
+  window.fetch = async function(inp, init) {
+    const u = typeof inp === "string" ? inp : (inp && inp.url) || "";
+    const eh = u.indexOf("/analisar") !== -1;
+    if (eh) abrirM();
+    try { return await origF.call(this, inp, init); }
+    finally { if (eh) setTimeout(fecharM, 300); }
   };
 })();
 </script>
