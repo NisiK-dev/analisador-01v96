@@ -1562,15 +1562,12 @@
           errorBox.style.display = "block";
           setStatus("", "Status: Erro na Análise", "Verifique a mensagem abaixo e tente novamente.");
         } else {
-          if (typeof window.renderizarRespostaEmEtapas === "function") {
-            window.renderizarRespostaEmEtapas(data.resposta, resultBody);
-          } else {
-            resultBody.innerHTML = formatarMarkdownSimples(data.resposta);
-          }
-          resultCard.style.display = "block";
+          sessionStorage.setItem("sonoplasta_diagnostico_atual", JSON.stringify({
+            obs: obsVal,
+            resposta: data.resposta
+          }));
           salvarHistorico(obsVal, data.resposta);
-          setStatus("", "Status: Análise Concluída", "Confira as recomendações abaixo para ajustar na Yamaha 01V96.");
-          resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          window.location.assign("/diagnostico");
         }
       } catch (err) {
         errorBox.textContent = "Falha de rede ao enviar análise: " + err.message;
