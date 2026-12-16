@@ -1068,6 +1068,138 @@
   margin-top: 2px;
 }
 
+  
+/* layout-compacto-01v96 */
+.topbar {
+  padding: 8px 14px !important;
+  gap: 8px !important;
+  flex-wrap: nowrap !important;
+}
+.brand-group {
+  display: grid !important;
+  grid-template-columns: auto 1fr !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+.logo-lockup {
+  min-height: 44px !important;
+  padding: 3px 8px !important;
+}
+.brand-logo-img,
+.logo-lockup img {
+  height: 38px !important;
+  max-width: 110px !important;
+}
+.brand-title {
+  text-align: center !important;
+  min-width: 0 !important;
+}
+.brand-title h1 {
+  font-size: 0.98rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.brand-title span {
+  font-size: 0.68rem !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.status-block,
+#btnInstallApp,
+.btn-install-app {
+  display: none !important;
+}
+.main-wrap {
+  max-width: 1040px !important;
+  margin: 12px auto !important;
+  padding: 0 12px 24px 12px !important;
+}
+.grid-layout {
+  gap: 12px !important;
+}
+.left-col {
+  gap: 12px !important;
+}
+.card {
+  padding: 12px 14px !important;
+  border-radius: 10px !important;
+}
+.card-title {
+  font-size: 0.86rem !important;
+  margin-bottom: 8px !important;
+}
+.wave-container {
+  padding: 7px 10px 5px 10px !important;
+  margin-bottom: 7px !important;
+}
+#waveCanvas {
+  height: 52px !important;
+}
+.level-strip {
+  margin-bottom: 4px !important;
+  font-size: 0.68rem !important;
+}
+.timer-display {
+  font-size: 1.3rem !important;
+  margin: 4px 0 8px 0 !important;
+}
+.btn-action {
+  padding: 8px 12px !important;
+  font-size: 0.84rem !important;
+  min-height: 38px !important;
+}
+.btn-rec {
+  margin-bottom: 6px !important;
+}
+.search-input-wrap {
+  margin-bottom: 0 !important;
+}
+.text-input {
+  padding: 8px 10px 8px 32px !important;
+  font-size: 0.82rem !important;
+}
+.upload-list {
+  gap: 8px !important;
+}
+.upload-box {
+  padding: 8px 10px !important;
+  gap: 10px !important;
+  border-radius: 8px !important;
+}
+.upload-icon-box {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 7px !important;
+}
+.upload-title {
+  font-size: 0.8rem !important;
+  margin-bottom: 1px !important;
+}
+.upload-sub {
+  font-size: 0.68rem !important;
+  margin-bottom: 4px !important;
+}
+.file-badge {
+  font-size: 0.68rem !important;
+  padding: 2px 7px !important;
+}
+.submit-area {
+  margin-top: 12px !important;
+}
+.btn-submit {
+  padding: 11px 16px !important;
+  font-size: 0.9rem !important;
+}
+.submit-hint {
+  font-size: 0.7rem !important;
+  margin-top: 5px !important;
+}
+
   </style>
 </head>
 <body>
@@ -1172,16 +1304,7 @@
               <input type="text" class="text-input" id="observacao" placeholder="Ex.: voz masculina, saída de fone, embolando nos graves" />
             </div>
 
-            <div class="chips-wrap" id="chipsWrap">
-              <button type="button" class="chip" data-tag="Voz Masculina">Voz Masculina</button>
-              <button type="button" class="chip" data-tag="Voz Feminina">Voz Feminina</button>
-              <button type="button" class="chip" data-tag="Violão">Violão</button>
-              <button type="button" class="chip" data-tag="Bumbo">Bumbo</button>
-              <button type="button" class="chip" data-tag="Grave Embolado">Grave Embolado</button>
-              <button type="button" class="chip" data-tag="Sibilância">Sibilância</button>
-              <button type="button" class="chip" data-tag="Saída de Fone">Saída de Fone</button>
             </div>
-          </div>
         </div>
 
         <div class="card">
