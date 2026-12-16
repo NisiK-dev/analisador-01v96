@@ -1297,6 +1297,28 @@ audio {
   display: none !important;
 }
 
+  
+/* ajuste-base-ate-menu-01v96 */
+.main-wrap {
+  min-height: calc(100dvh - 60px) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding-bottom: 10px !important;
+}
+#tabAnalise.tab-panel.active {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+.btn-rec,
+.btn-stop {
+  width: auto !important;
+  flex: 1 1 0 !important;
+  margin-right: 0 !important;
+}
+
   </style>
 </head>
 <body>
@@ -1373,20 +1395,22 @@ audio {
 
             <div class="timer-display" id="timerDisplay">00:00 <span>/ 00:15</span></div>
 
-            <button type="button" class="btn-action btn-rec" id="btnRec">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <rect x="9" y="2" width="6" height="11" rx="3"/>
-                <path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8"/>
-              </svg>
-              Gravar Áudio (máx. 15s)
-            </button>
+                        <div class="rec-row-btns" style="display:flex;gap:8px;align-items:center;">
+              <button type="button" class="btn-action btn-rec" id="btnRec" style="flex:1;margin:0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="9" y="2" width="6" height="11" rx="3"/>
+                  <path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8"/>
+                </svg>
+                Gravar (15s)
+              </button>
 
-            <button type="button" class="btn-action btn-stop" id="btnStop" disabled>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                <rect x="5" y="5" width="14" height="14" rx="2"/>
-              </svg>
-              Parar Gravação
-            </button>
+              <button type="button" class="btn-action btn-stop" id="btnStop" style="flex:1;margin:0;" disabled>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="5" y="5" width="14" height="14" rx="2"/>
+                </svg>
+                Parar
+              </button>
+            </div>
 
             <audio id="audioPlayer" controls style="display:none;"></audio>
           </div>
@@ -1484,14 +1508,7 @@ audio {
         <div class="submit-hint">A análise processará o áudio e as configurações das telas para sugerir correções.</div>
       </div>
 
-      <div class="analise-loader-box" id="analiseLoaderBox" aria-live="polite">
-        <div class="analise-loader-card">
-          <div class="loader-top-row">
-            <div class="loader-ring"></div>
-            <div>
-              <div class="loader-status-msg" id="loaderMsgPrincipal">Processando áudio e telas da Yamaha 01V96...</div>
-              <div class="loader-status-sub">Medindo frequências, dinâmica e parâmetros visuais</div>
-            </div>
+      
             <div class="loader-eq-bars" aria-hidden="true">
               <span class="loader-eq-bar"></span>
               <span class="loader-eq-bar"></span>
@@ -2444,5 +2461,26 @@ audio {
   };
 })();
 </script>
+<div class="analise-loader-box" id="analiseLoaderBox" aria-live="polite">
+    <div class="analise-loader-card">
+      <div class="loader-top-row">
+        <div class="loader-ring"></div>
+        <div>
+          <div class="loader-status-msg" id="loaderMsgPrincipal">Analisando som da Yamaha 01V96...</div>
+          <div class="loader-status-sub">Lendo áudio e parâmetros da mesa</div>
+        </div>
+        <div class="loader-eq-bars" aria-hidden="true">
+          <span class="loader-eq-bar"></span>
+          <span class="loader-eq-bar"></span>
+          <span class="loader-eq-bar"></span>
+          <span class="loader-eq-bar"></span>
+          <span class="loader-eq-bar"></span>
+        </div>
+      </div>
+      <div class="loader-progress-track">
+        <div class="loader-progress-fill"></div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
