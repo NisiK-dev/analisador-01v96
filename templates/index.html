@@ -862,6 +862,40 @@
       margin-left: 4px;
     }
 
+  
+/* sub-etapas-parametros-01v96 */
+.sub-etapas-barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.sub-etapa-btn {
+  background: #101e33;
+  border: 1px solid #263e5e;
+  color: #cbd5e1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.sub-etapa-btn.ativa {
+  background: #1d4ed8;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.sub-etapa-contador {
+  font-size: 0.75rem;
+  color: #93c5fd;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: block;
+}
+
   </style>
 </head>
 <body>
@@ -1625,6 +1659,336 @@
   } else {
     ligarBotao();
   }
+})();
+</script>
+
+
+<script>
+(function() {
+  const ROTULOS_ETAPAS = [
+    "1. Análise",
+    "2. Resumo",
+    "3. Parâmetros",
+    "4. Na Mesa"
+  ];
+
+  function escaparHtml(texto) {
+    return String(texto || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatarLinhaMarkdown(linha) {
+    let html = escaparHtml(linha.trim());
+    html = html.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/\bON\b/g, '<span class="badge-on">ON</span>');
+    html = html.replace(/\bOFF\b/g, '<span class="badge-off">OFF</span>');
+    html = html.replace(
+      /(\b\d+(?:[.,]\d+)?\s*(?:Hz|kHz|dB|ms|:1)\b)/g,
+      '<span class="valor-param">$1</span>'
+    );
+    return html;
+  }
+
+  function blocoParaHtml(blocoTexto) {
+    const linhas = (blocoTexto || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!linhas.length) return "<p>Sem alterações registradas nesta parte.</p>";
+
+    let out = "";
+    let emListaUl = false;
+    let emListaOl = false;
+
+    function fecharListas() {
+      if (emListaUl) { out += "</ul>"; emListaUl = false; }
+      if (emListaOl) { out += "</ol>"; emListaOl = false; }
+    }
+
+    for (const linha of linhas) {
+      if (/^#{2,5}\s+/.test(linha)) {
+        fecharListas();
+        const tituloLimpo = linha.replace(/^#{2,5}\s+/, "");
+        out += `<h4>${formatarLinhaMarkdown(tituloLimpo)}</h4>`;
+      } else if (/^[-*•]\s+/.test(linha)) {
+        if (emListaOl) { out += "</ol>"; emListaOl = false; }
+        if (!emListaUl) { out += "<ul>"; emListaUl = true; }
+        out += `<li>${formatarLinhaMarkdown(linha.replace(/^[-*•]\s+/, ""))}</li>`;
+      } else if (/^\d+[.)]\s+/.test(linha)) {
+        if (emListaUl) { out += "</ul>"; emListaUl = false; }
+        if (!emListaOl) { out += "<ol>"; emListaOl = true; }
+        out += `<li>${formatarLinhaMarkdown(linha.replace(/^\d+[.)]\s+/, ""))}</li>`;
+      } else {
+        fecharListas();
+        out += `<p>${formatarLinhaMarkdown(linha)}</p>`;
+      }
+    }
+
+    fecharListas();
+    return out;
+  }
+
+  function dividirParametrosEmSubpartes(textoParametros) {
+    const limpo = (textoParametros || "").trim();
+    if (!limpo) {
+      return [{ nome: "Parâmetros", html: "<p>Sem parâmetros listados.</p>" }];
+    }
+
+    const idxDyn = limpo.search(/(?:^|\n)(?:#+\s*)?(?:.*DYNAMICS|.*COMP\s*EDIT|.*GATE\s*EDIT|.*COMPRESSOR|.*GATE)/i);
+    if (idxDyn > 0) {
+      const parteEq = limpo.slice(0, idxDyn).trim();
+      const parteDyn = limpo.slice(idxDyn).trim();
+      const sub = [];
+      if (parteEq) {
+        sub.push({ nome: "EQ (Equalização)", html: blocoParaHtml(parteEq) });
+      }
+      if (parteDyn) {
+        sub.push({ nome: "Dynamics (COMP / GATE)", html: blocoParaHtml(parteDyn) });
+      }
+      return sub.length ? sub : [{ nome: "Parâmetros", html: blocoParaHtml(limpo) }];
+    }
+
+    const itens = limpo.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (itens.length > 3) {
+      const meio = Math.ceil(itens.length / 2);
+      return [
+        { nome: "Parte A", html: blocoParaHtml(itens.slice(0, meio).join("\n")) },
+        { nome: "Parte B", html: blocoParaHtml(itens.slice(meio).join("\n")) }
+      ];
+    }
+
+    return [{ nome: "Parâmetros", html: blocoParaHtml(limpo) }];
+  }
+
+  function dividirRespostaEmEtapas(textoCompleto) {
+    const limpo = (textoCompleto || "").trim();
+    if (!limpo) return [];
+
+    const padraoSecoes = /(?:^|\n)(?:#+\s*)?(?:1[.)]?\s*ANÁLISE|2[.)]?\s*RESUMO|3[.)]?\s*PARÂMETROS|4[.)]?\s*EXECUÇÃO)/gi;
+    const matches = Array.from(limpo.matchAll(padraoSecoes));
+
+    if (matches.length >= 2) {
+      const partes = [];
+      for (let i = 0; i < matches.length; i++) {
+        const inicio = matches[i].index;
+        const fim = i + 1 < matches.length ? matches[i + 1].index : limpo.length;
+        const pedaco = limpo.slice(inicio, fim).trim();
+        const linhas = pedaco.split(/\r?\n/);
+        const cabecalho = linhas.shift().replace(/^#+\s*/, "").trim();
+        const corpoTexto = linhas.join("\n");
+        const ehParametros = /3[.)]?\s*PARÂMETROS/i.test(cabecalho) || /PARÂMETROS/i.test(ROTULOS_ETAPAS[i] || "");
+
+        partes.push({
+          titulo: cabecalho || ROTULOS_ETAPAS[i] || `Etapa ${i + 1}`,
+          html: blocoParaHtml(corpoTexto),
+          subpartes: ehParametros ? dividirParametrosEmSubpartes(corpoTexto) : null
+        });
+      }
+      return partes.slice(0, 4);
+    }
+
+    const paragrafos = limpo.split(/\n\s*\n/).filter(Boolean);
+    const total = 4;
+    const partes = [];
+    for (let i = 0; i < total; i++) {
+      const slice = paragrafos.slice(
+        Math.floor((i * paragrafos.length) / total),
+        Math.floor(((i + 1) * paragrafos.length) / total)
+      );
+      const corpoTexto = slice.join("\n\n") || limpo;
+      partes.push({
+        titulo: ROTULOS_ETAPAS[i],
+        html: blocoParaHtml(corpoTexto),
+        subpartes: i === 2 ? dividirParametrosEmSubpartes(corpoTexto) : null
+      });
+    }
+    return partes;
+  }
+
+  window.renderizarRespostaEmEtapas = function(textoResposta, containerAlvo) {
+    const host = containerAlvo ||
+      document.getElementById("resultado") ||
+      document.getElementById("resposta") ||
+      document.querySelector(".resultado-box, .resposta-box, #resultadoAnalise");
+
+    if (!host) return;
+    host.style.display = "block";
+
+    const etapas = dividirRespostaEmEtapas(textoResposta);
+    let indiceAtual = 0;
+    let subIndiceAtual = 0;
+
+    host.innerHTML = `
+      <div class="etapas-box" id="sonoplastaEtapasBox">
+        <div class="etapas-topo">
+          <span class="etapas-contador" id="etapaContador">Etapa 1 de ${etapas.length}</span>
+          <div class="etapas-acoes-topo">
+            <button type="button" class="etapa-mini-btn" id="btnCopiarEtapa">Copiar parte</button>
+            <button type="button" class="etapa-mini-btn" id="btnVerTudo">Ver tudo</button>
+          </div>
+        </div>
+        <div class="etapas-pills" id="etapasPills"></div>
+        <div class="etapa-card">
+          <h3 class="etapa-titulo" id="etapaTitulo"></h3>
+          <div id="subEtapasArea"></div>
+          <div class="etapa-corpo" id="etapaCorpo"></div>
+        </div>
+        <div class="etapas-nav">
+          <button type="button" class="btn-nav-etapa" id="btnEtapaAnterior">← Anterior</button>
+          <button type="button" class="btn-nav-etapa primario" id="btnEtapaProxima">Próximo →</button>
+        </div>
+        <div class="etapa-texto-completo" id="etapaTextoCompleto" style="display:none;"></div>
+      </div>
+    `;
+
+    const contadorEl = document.getElementById("etapaContador");
+    const pillsEl = document.getElementById("etapasPills");
+    const tituloEl = document.getElementById("etapaTitulo");
+    const subAreaEl = document.getElementById("subEtapasArea");
+    const corpoEl = document.getElementById("etapaCorpo");
+    const btnAnt = document.getElementById("btnEtapaAnterior");
+    const btnProx = document.getElementById("btnEtapaProxima");
+    const btnCopiar = document.getElementById("btnCopiarEtapa");
+    const btnVerTudo = document.getElementById("btnVerTudo");
+    const fullBox = document.getElementById("etapaTextoCompleto");
+
+    if (fullBox) {
+      fullBox.textContent = textoResposta;
+    }
+
+    function atualizarTela() {
+      const atual = etapas[indiceAtual];
+      const temSub = Array.isArray(atual.subpartes) && atual.subpartes.length > 1;
+      if (subIndiceAtual >= (temSub ? atual.subpartes.length : 1)) {
+        subIndiceAtual = 0;
+      }
+
+      if (contadorEl) {
+        contadorEl.textContent = temSub
+          ? `Etapa ${indiceAtual + 1}/${etapas.length} · Parte ${subIndiceAtual + 1}/${atual.subpartes.length}`
+          : `Etapa ${indiceAtual + 1} de ${etapas.length}`;
+      }
+
+      if (tituloEl) tituloEl.textContent = atual.titulo;
+
+      if (subAreaEl) {
+        if (temSub) {
+          subAreaEl.innerHTML = `
+            <span class="sub-etapa-contador">Divisão de Parâmetros (${subIndiceAtual + 1} de ${atual.subpartes.length})</span>
+            <div class="sub-etapas-barra">
+              ${atual.subpartes.map((sp, sIdx) =>
+                `<button type="button" class="sub-etapa-btn ${sIdx === subIndiceAtual ? "ativa" : ""}" data-sidx="${sIdx}">${escaparHtml(sp.nome)}</button>`
+              ).join("")}
+            </div>
+          `;
+          subAreaEl.querySelectorAll(".sub-etapa-btn").forEach(b => {
+            b.addEventListener("click", () => {
+              subIndiceAtual = Number(b.getAttribute("data-sidx")) || 0;
+              atualizarTela();
+            });
+          });
+        } else {
+          subAreaEl.innerHTML = "";
+        }
+      }
+
+      if (corpoEl) {
+        corpoEl.innerHTML = temSub ? atual.subpartes[subIndiceAtual].html : atual.html;
+      }
+
+      const noInicio = indiceAtual === 0 && subIndiceAtual === 0;
+      const noFim = indiceAtual === etapas.length - 1 && (!temSub || subIndiceAtual === atual.subpartes.length - 1);
+
+      if (btnAnt) btnAnt.disabled = noInicio;
+      if (btnProx) btnProx.disabled = noFim;
+
+      if (pillsEl) {
+        pillsEl.innerHTML = etapas.map((et, idx) =>
+          `<button type="button" class="etapa-pill ${idx === indiceAtual ? "ativa" : ""}" data-idx="${idx}">${ROTULOS_ETAPAS[idx] || ("Etapa " + (idx + 1))}</button>`
+        ).join("");
+        pillsEl.querySelectorAll(".etapa-pill").forEach(p => {
+          p.addEventListener("click", () => {
+            indiceAtual = Number(p.getAttribute("data-idx")) || 0;
+            subIndiceAtual = 0;
+            atualizarTela();
+          });
+        });
+      }
+    }
+
+    if (btnAnt) {
+      btnAnt.addEventListener("click", () => {
+        const atual = etapas[indiceAtual];
+        const temSub = Array.isArray(atual.subpartes) && atual.subpartes.length > 1;
+        if (temSub && subIndiceAtual > 0) {
+          subIndiceAtual -= 1;
+        } else if (indiceAtual > 0) {
+          indiceAtual -= 1;
+          const antEtapa = etapas[indiceAtual];
+          subIndiceAtual = (Array.isArray(antEtapa.subpartes) && antEtapa.subpartes.length > 1)
+            ? antEtapa.subpartes.length - 1
+            : 0;
+        }
+        atualizarTela();
+      });
+    }
+
+    if (btnProx) {
+      btnProx.addEventListener("click", () => {
+        const atual = etapas[indiceAtual];
+        const temSub = Array.isArray(atual.subpartes) && atual.subpartes.length > 1;
+        if (temSub && subIndiceAtual < atual.subpartes.length - 1) {
+          subIndiceAtual += 1;
+        } else if (indiceAtual < etapas.length - 1) {
+          indiceAtual += 1;
+          subIndiceAtual = 0;
+        }
+        atualizarTela();
+      });
+    }
+
+    if (btnCopiar) {
+      btnCopiar.addEventListener("click", async () => {
+        const textoParte = (corpoEl ? corpoEl.innerText : "") || textoResposta;
+        try {
+          await navigator.clipboard.writeText(textoParte);
+          const old = btnCopiar.textContent;
+          btnCopiar.textContent = "Copiado!";
+          setTimeout(() => { btnCopiar.textContent = old; }, 1400);
+        } catch (e) {}
+      });
+    }
+
+    if (btnVerTudo && fullBox) {
+      btnVerTudo.addEventListener("click", () => {
+        const aberto = fullBox.style.display === "block";
+        fullBox.style.display = aberto ? "none" : "block";
+        btnVerTudo.classList.toggle("ativo", !aberto);
+        btnVerTudo.textContent = aberto ? "Ver tudo" : "Ocultar tudo";
+      });
+    }
+
+    atualizarTela();
+  };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const candidatos = [
+      document.getElementById("resultado"),
+      document.getElementById("resposta"),
+      document.querySelector(".resultado-box, .resposta-box, #resultadoAnalise")
+    ].filter(Boolean);
+
+    candidatos.forEach(alvo => {
+      const obs = new MutationObserver(() => {
+        if (alvo.querySelector("#sonoplastaEtapasBox")) return;
+        const bruto = (alvo.innerText || alvo.textContent || "").trim();
+        if (bruto.length > 80) {
+          window.renderizarRespostaEmEtapas(bruto, alvo);
+        }
+      });
+      obs.observe(alvo, { childList: true, characterData: true, subtree: true });
+    });
+  });
 })();
 </script>
 
