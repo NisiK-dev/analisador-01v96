@@ -1346,6 +1346,56 @@ audio {
   margin-bottom: 4px !important;
 }
 
+  
+/* correcao-definitiva-loader-layout-01v96 */
+.analise-loader-box {
+  display: none !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  background: rgba(5, 10, 18, 0.78) !important;
+  backdrop-filter: blur(4px) !important;
+}
+.analise-loader-box.ativo {
+  display: flex !important;
+}
+.main-wrap {
+  min-height: auto !important;
+  display: block !important;
+  margin: 8px auto !important;
+  padding: 0 10px 16px 10px !important;
+}
+#tabAnalise.tab-panel.active {
+  display: block !important;
+}
+.grid-layout,
+.left-col {
+  gap: 8px !important;
+}
+.upload-list {
+  gap: 7px !important;
+}
+.upload-box {
+  padding: 8px 10px !important;
+  gap: 10px !important;
+}
+.upload-icon-box {
+  width: 34px !important;
+  height: 34px !important;
+}
+.upload-title {
+  font-size: 0.77rem !important;
+  margin-bottom: 1px !important;
+}
+.upload-sub {
+  display: block !important;
+  font-size: 0.64rem !important;
+  margin-bottom: 3px !important;
+}
+
   </style>
 </head>
 <body>
@@ -1536,26 +1586,14 @@ audio {
       </div>
 
       
-            <div class="loader-eq-bars" aria-hidden="true">
-              <span class="loader-eq-bar"></span>
-              <span class="loader-eq-bar"></span>
-              <span class="loader-eq-bar"></span>
-              <span class="loader-eq-bar"></span>
-              <span class="loader-eq-bar"></span>
-            </div>
+            
           </div>
           <div class="loader-progress-track">
             <div class="loader-progress-fill"></div>
           </div>
         </div>
       </div>
-          <div class="loader-eq-bars" aria-hidden="true">
-            <span class="loader-eq-bar"></span>
-            <span class="loader-eq-bar"></span>
-            <span class="loader-eq-bar"></span>
-            <span class="loader-eq-bar"></span>
-            <span class="loader-eq-bar"></span>
-          </div>
+          
         </div>
         <div class="loader-progress-track">
           <div class="loader-progress-fill"></div>
@@ -2489,39 +2527,72 @@ audio {
 })();
 </script>
 
-        <div class="loader-eq-bars" aria-hidden="true">
-          <span class="loader-eq-bar"></span>
-          <span class="loader-eq-bar"></span>
-          <span class="loader-eq-bar"></span>
-          <span class="loader-eq-bar"></span>
-          <span class="loader-eq-bar"></span>
-        </div>
+        
       </div>
       <div class="loader-progress-track">
         <div class="loader-progress-fill"></div>
       </div>
     </div>
   </div>
-<div class="analise-loader-box" id="analiseLoaderBox" aria-live="polite">
-    <div class="analise-loader-card">
-      <div class="loader-top-row">
-        <div class="loader-ring"></div>
-        <div>
-          <div class="loader-status-msg" id="loaderMsgPrincipal">Analisando som da Yamaha 01V96...</div>
-          <div class="loader-status-sub">Lendo áudio e parâmetros da mesa</div>
-        </div>
-        <div class="loader-eq-bars" aria-hidden="true">
-          <span class="loader-eq-bar"></span>
-          <span class="loader-eq-bar"></span>
-          <span class="loader-eq-bar"></span>
-          <span class="loader-eq-bar"></span>
-          <span class="loader-eq-bar"></span>
-        </div>
+
+<div class="analise-loader-box" id="analiseLoaderBox" aria-live="polite" style="display:none;">
+  <div class="analise-loader-card">
+    <div class="loader-top-row">
+      <div class="loader-ring"></div>
+      <div>
+        <div class="loader-status-msg" id="loaderMsgPrincipal">Analisando som da Yamaha 01V96...</div>
+        <div class="loader-status-sub">Lendo áudio e parâmetros da mesa</div>
       </div>
-      <div class="loader-progress-track">
-        <div class="loader-progress-fill"></div>
+      <div class="loader-eq-bars" aria-hidden="true">
+        <span class="loader-eq-bar"></span>
+        <span class="loader-eq-bar"></span>
+        <span class="loader-eq-bar"></span>
+        <span class="loader-eq-bar"></span>
+        <span class="loader-eq-bar"></span>
       </div>
     </div>
+    <div class="loader-progress-track">
+      <div class="loader-progress-fill"></div>
+    </div>
   </div>
+</div>
+<script>
+(function() {
+  const box = document.getElementById("analiseLoaderBox");
+  const btn = document.getElementById("btnAnalisar");
+  if (!box) return;
+
+  function mostrarLoader() {
+    box.style.display = "flex";
+    box.classList.add("ativo");
+  }
+  function esconderLoader() {
+    box.classList.remove("ativo");
+    box.style.display = "none";
+  }
+
+  esconderLoader();
+
+  if (btn) {
+    btn.addEventListener("click", function() {
+      if (!btn.disabled) mostrarLoader();
+    }, true);
+  }
+
+  const origFetch = window.fetch;
+  window.fetch = async function(input, init) {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    const ehAnalise = url.indexOf("/analisar") !== -1;
+    if (ehAnalise) mostrarLoader();
+    try {
+      return await origFetch.call(this, input, init);
+    } finally {
+      if (ehAnalise) {
+        setTimeout(esconderLoader, 350);
+      }
+    }
+  };
+})();
+</script>
 </body>
 </html>
