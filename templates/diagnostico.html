@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090f18" />
+  <title>Diagnóstico - Sonoplasta Digital (Yamaha 01V96)</title>
+  <style>
+    :root {
+      --bg-body: #090f18;
+      --bg-header: #0b131e;
+      --bg-card: #0e1724;
+      --border: #1e324c;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    .topbar {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand-title h1 {
+      margin: 0;
+      font-size: 1rem;
+      color: #f8fafc;
+    }
+    .brand-title span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .btn-voltar {
+      background: #132238;
+      border: 1px solid #2b4566;
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 780px;
+      margin: 18px auto;
+      padding: 0 14px 36px 14px;
+    }
+    .loading-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(45, 212, 191, 0.22);
+      border-top-color: #2dd4bf;
+      border-radius: 50%;
+      margin: 0 auto 14px auto;
+      animation: girar 0.8s linear infinite;
+    }
+    @keyframes girar {
+      to { transform: rotate(360deg); }
+    }
+    .etapas-box {
+      background: #0b1524;
+      border: 1px solid #223854;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .etapas-topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .etapas-contador {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #5eead4;
+      background: rgba(13, 148, 136, 0.16);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .etapas-acoes-topo {
+      display: flex;
+      gap: 6px;
+    }
+    .etapa-mini-btn {
+      background: #132238;
+      border: 1px solid #2b4566;
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .etapa-mini-btn.ativo {
+      background: #0d9488;
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+    .etapas-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .etapa-pill {
+      background: #101d30;
+      border: 1px solid #223650;
+      color: #94a3b8;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .etapa-pill.ativa {
+      background: linear-gradient(135deg, #10896b, #0d9488);
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+    .sub-etapas-barra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sub-etapa-btn {
+      background: #101e33;
+      border: 1px solid #263e5e;
+      color: #cbd5e1;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .sub-etapa-btn.ativa {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    .sub-etapa-contador {
+      font-size: 0.75rem;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .etapa-card {
+      background: #0f1c2e;
+      border: 1px solid #1e324c;
+      border-radius: 12px;
+      padding: 15px;
+      min-height: 180px;
+    }
+    .etapa-titulo {
+      margin: 0 0 10px 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #f8fafc;
+      border-bottom: 1px solid #1e324c;
+      padding-bottom: 8px;
+    }
+    .etapa-corpo {
+      font-size: 0.94rem;
+      line-height: 1.58;
+      color: #e2e8f0;
+    }
+    .etapa-corpo p {
+      margin: 0 0 10px 0;
+    }
+    .etapa-corpo ul,
+    .etapa-corpo ol {
+      margin: 6px 0 12px 18px;
+      padding: 0;
+    }
+    .etapa-corpo li {
+      margin-bottom: 8px;
+    }
+    .etapa-corpo h4 {
+      margin: 12px 0 6px 0;
+      font-size: 0.92rem;
+      color: #7dd3fc;
+    }
+    .badge-on {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .badge-off {
+      display: inline-block;
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .valor-param {
+      color: #fde047;
+      font-weight: 700;
+    }
+    .etapas-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn-nav-etapa {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #2b4566;
+      background: #132238;
+      color: #f1f5f9;
+    }
+    .btn-nav-etapa.primario {
+      background: linear-gradient(135deg, #10896b, #0d9488);
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+    .btn-nav-etapa:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+    .etapa-texto-completo {
+      margin-top: 10px;
+      background: #09111d;
+      border: 1px solid #1c2e45;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+    .erro-diag {
+      background: rgba(220, 38, 38, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-title">
+      <h1>Diagnóstico • Yamaha 01V96</h1>
+      <span id="metaContexto">Sonoplasta Digital</span>
+    </div>
+    <a href="/" class="btn-voltar" id="btnNovaAnalise">← Nova Análise</a>
+  </header>
+
+  <main class="container">
+    <div id="estadoCarregando" class="loading-card">
+      <div class="spinner"></div>
+      <div style="font-weight:700;font-size:1rem;margin-bottom:6px;">Carregando diagnóstico da 01V96...</div>
+      <div style="color:#94a3b8;font-size:0.84rem;">Preparando análise e parâmetros por etapas.</div>
+    </div>
+
+    <div id="estadoErro" class="erro-diag" style="display:none;"></div>
+    <div id="diagnosticoHost" style="display:none;"></div>
+  </main>
+
+  <script>
+    (function() {
+      const ROTULOS_ETAPAS = ["1. Análise", "2. Resumo", "3. Parâmetros", "4. Na Mesa"];
+      const loadingEl = document.getElementById("estadoCarregando");
+      const erroEl = document.getElementById("estadoErro");
+      const hostEl = document.getElementById("diagnosticoHost");
+      const metaEl = document.getElementById("metaContexto");
+
+      function esc(t) {
+        return String(t || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function fmtLinha(linha) {
+        let h = esc(linha.trim());
+        h = h.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        h = h.replace(/\bON\b/g, '<span class="badge-on">ON</span>');
+        h = h.replace(/\bOFF\b/g, '<span class="badge-off">OFF</span>');
+        h = h.replace(/(\b\d+(?:[.,]\d+)?\s*(?:Hz|kHz|dB|ms|:1)\b)/g, '<span class="valor-param">$1</span>');
+        return h;
+      }
+
+      function blocoHtml(txt) {
+        const linhas = (txt || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!linhas.length) return "<p>Sem detalhes adicionais nesta parte.</p>";
+        let out = "", ul = false, ol = false;
+        const fecha = () => {
+          if (ul) { out += "</ul>"; ul = false; }
+          if (ol) { out += "</ol>"; ol = false; }
+        };
+        for (const l of linhas) {
+          if (/^#{2,5}\s+/.test(l)) {
+            fecha();
+            out += `<h4>${fmtLinha(l.replace(/^#{2,5}\s+/, ""))}</h4>`;
+          } else if (/^[-*•]\s+/.test(l)) {
+            if (ol) { out += "</ol>"; ol = false; }
+            if (!ul) { out += "<ul>"; ul = true; }
+            out += `<li>${fmtLinha(l.replace(/^[-*•]\s+/, ""))}</li>`;
+          } else if (/^\d+[.)]\s+/.test(l)) {
+            if (ul) { out += "</ul>"; ul = false; }
+            if (!ol) { out += "<ol>"; ol = true; }
+            out += `<li>${fmtLinha(l.replace(/^\d+[.)]\s+/, ""))}</li>`;
+          } else {
+            fecha();
+            out += `<p>${fmtLinha(l)}</p>`;
+          }
+        }
+        fecha();
+        return out;
+      }
+
+      function dividirParametros(txt) {
+        const limpo = (txt || "").trim();
+        if (!limpo) return [{ nome: "Parâmetros", html: "<p>Sem parâmetros listados.</p>" }];
+        const idxDyn = limpo.search(/(?:^|\n)(?:#+\s*)?(?:.*DYNAMICS|.*COMP\s*EDIT|.*GATE\s*EDIT|.*COMPRESSOR|.*GATE)/i);
+        if (idxDyn > 0) {
+          const pEq = limpo.slice(0, idxDyn).trim();
+          const pDyn = limpo.slice(idxDyn).trim();
+          const sub = [];
+          if (pEq) sub.push({ nome: "EQ (Equalização)", html: blocoHtml(pEq) });
+          if (pDyn) sub.push({ nome: "Dynamics (COMP / GATE)", html: blocoHtml(pDyn) });
+          if (sub.length) return sub;
+        }
+        const itens = limpo.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (itens.length > 3) {
+          const m = Math.ceil(itens.length / 2);
+          return [
+            { nome: "Parte A", html: blocoHtml(itens.slice(0, m).join("\n")) },
+            { nome: "Parte B", html: blocoHtml(itens.slice(m).join("\n")) }
+          ];
+        }
+        return [{ nome: "Parâmetros", html: blocoHtml(limpo) }];
+      }
+
+      function dividirEtapas(texto) {
+        const limpo = (texto || "").trim();
+        const padrao = /(?:^|\n)(?:#+\s*)?(?:1[.)]?\s*ANÁLISE|2[.)]?\s*RESUMO|3[.)]?\s*PARÂMETROS|4[.)]?\s*EXECUÇÃO)/gi;
+        const matches = Array.from(limpo.matchAll(padrao));
+        if (matches.length >= 2) {
+          const partes = [];
+          for (let i = 0; i < matches.length; i++) {
+            const ini = matches[i].index;
+            const fim = i + 1 < matches.length ? matches[i + 1].index : limpo.length;
+            const ped = limpo.slice(ini, fim).trim();
+            const linhas = ped.split(/\r?\n/);
+            const tit = linhas.shift().replace(/^#+\s*/, "").trim();
+            const corpo = linhas.join("\n");
+            const ehParam = /3[.)]?\s*PARÂMETROS/i.test(tit) || /PARÂMETROS/i.test(ROTULOS_ETAPAS[i] || "");
+            partes.push({
+              titulo: tit || ROTULOS_ETAPAS[i],
+              html: blocoHtml(corpo),
+              subpartes: ehParam ? dividirParametros(corpo) : null
+            });
+          }
+          return partes.slice(0, 4);
+        }
+        const pars = limpo.split(/\n\s*\n/).filter(Boolean);
+        const out = [];
+        for (let i = 0; i < 4; i++) {
+          const s = pars.slice(Math.floor((i * pars.length) / 4), Math.floor(((i + 1) * pars.length) / 4));
+          const corpo = s.join("\n\n") || limpo;
+          out.push({
+            titulo: ROTULOS_ETAPAS[i],
+            html: blocoHtml(corpo),
+            subpartes: i === 2 ? dividirParametros(corpo) : null
+          });
+        }
+        return out;
+      }
+
+      function renderDiagnostico(texto) {
+        loadingEl.style.display = "none";
+        erroEl.style.display = "none";
+        hostEl.style.display = "block";
+
+        const etapas = dividirEtapas(texto);
+        let idx = 0;
+        let subIdx = 0;
+
+        hostEl.innerHTML = `
+          <div class="etapas-box">
+            <div class="etapas-topo">
+              <span class="etapas-contador" id="cntEtapa"></span>
+              <div class="etapas-acoes-topo">
+                <button type="button" class="etapa-mini-btn" id="btnCopParte">Copiar parte</button>
+                <button type="button" class="etapa-mini-btn" id="btnVerTudo">Ver tudo</button>
+              </div>
+            </div>
+            <div class="etapas-pills" id="pillsEtapa"></div>
+            <div class="etapa-card">
+              <h2 class="etapa-titulo" id="titEtapa"></h2>
+              <div id="areaSub"></div>
+              <div class="etapa-corpo" id="corpoEtapa"></div>
+            </div>
+            <div class="etapas-nav">
+              <button type="button" class="btn-nav-etapa" id="btnAnt">← Anterior</button>
+              <button type="button" class="btn-nav-etapa primario" id="btnProx">Próximo →</button>
+            </div>
+            <div class="etapa-texto-completo" id="boxTudo" style="display:none;"></div>
+          </div>
+        `;
+
+        const cntEl = document.getElementById("cntEtapa");
+        const pillsEl = document.getElementById("pillsEtapa");
+        const titEl = document.getElementById("titEtapa");
+        const subEl = document.getElementById("areaSub");
+        const corpoEl = document.getElementById("corpoEtapa");
+        const btnAnt = document.getElementById("btnAnt");
+        const btnProx = document.getElementById("btnProx");
+        const btnCop = document.getElementById("btnCopParte");
+        const btnTudo = document.getElementById("btnVerTudo");
+        const boxTudo = document.getElementById("boxTudo");
+        if (boxTudo) boxTudo.textContent = texto;
+
+        function paint() {
+          const at = etapas[idx];
+          const temSub = Array.isArray(at.subpartes) && at.subpartes.length > 1;
+          if (subIdx >= (temSub ? at.subpartes.length : 1)) subIdx = 0;
+
+          cntEl.textContent = temSub
+            ? `Etapa ${idx + 1}/${etapas.length} · Parte ${subIdx + 1}/${at.subpartes.length}`
+            : `Etapa ${idx + 1} de ${etapas.length}`;
+          titEl.textContent = at.titulo;
+
+          if (temSub) {
+            subEl.innerHTML = `
+              <span class="sub-etapa-contador">Divisão de Parâmetros (${subIdx + 1} de ${at.subpartes.length})</span>
+              <div class="sub-etapas-barra">
+                ${at.subpartes.map((sp, s) => `<button type="button" class="sub-etapa-btn ${s === subIdx ? "ativa" : ""}" data-s="${s}">${esc(sp.nome)}</button>`).join("")}
+              </div>
+            `;
+            subEl.querySelectorAll(".sub-etapa-btn").forEach(b => {
+              b.addEventListener("click", () => { subIdx = Number(b.dataset.s) || 0; paint(); });
+            });
+          } else {
+            subEl.innerHTML = "";
+          }
+
+          corpoEl.innerHTML = temSub ? at.subpartes[subIdx].html : at.html;
+          btnAnt.disabled = (idx === 0 && subIdx === 0);
+          btnProx.disabled = (idx === etapas.length - 1 && (!temSub || subIdx === at.subpartes.length - 1));
+
+          pillsEl.innerHTML = etapas.map((_, i) =>
+            `<button type="button" class="etapa-pill ${i === idx ? "ativa" : ""}" data-i="${i}">${ROTULOS_ETAPAS[i]}</button>`
+          ).join("");
+          pillsEl.querySelectorAll(".etapa-pill").forEach(p => {
+            p.addEventListener("click", () => { idx = Number(p.dataset.i) || 0; subIdx = 0; paint(); });
+          });
+        }
+
+        btnAnt.addEventListener("click", () => {
+          const at = etapas[idx];
+          const temSub = Array.isArray(at.subpartes) && at.subpartes.length > 1;
+          if (temSub && subIdx > 0) subIdx -= 1;
+          else if (idx > 0) {
+            idx -= 1;
+            const prev = etapas[idx];
+            subIdx = (Array.isArray(prev.subpartes) && prev.subpartes.length > 1) ? prev.subpartes.length - 1 : 0;
+          }
+          paint();
+        });
+
+        btnProx.addEventListener("click", () => {
+          const at = etapas[idx];
+          const temSub = Array.isArray(at.subpartes) && at.subpartes.length > 1;
+          if (temSub && subIdx < at.subpartes.length - 1) subIdx += 1;
+          else if (idx < etapas.length - 1) { idx += 1; subIdx = 0; }
+          paint();
+        });
+
+        btnCop.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(corpoEl.innerText || texto);
+            const old = btnCop.textContent;
+            btnCop.textContent = "Copiado!";
+            setTimeout(() => { btnCop.textContent = old; }, 1400);
+          } catch (_) {}
+        });
+
+        btnTudo.addEventListener("click", () => {
+          const aberto = boxTudo.style.display === "block";
+          boxTudo.style.display = aberto ? "none" : "block";
+          btnTudo.classList.toggle("ativo", !aberto);
+          btnTudo.textContent = aberto ? "Ver tudo" : "Ocultar tudo";
+        });
+
+        paint();
+      }
+
+      function mostrarErro(msg) {
+        loadingEl.style.display = "none";
+        hostEl.style.display = "none";
+        erroEl.style.display = "block";
+        erroEl.textContent = msg;
+      }
+
+      function iniciar() {
+        try {
+          const salvoRaw = sessionStorage.getItem("sonoplasta_diagnostico_atual");
+          if (salvoRaw) {
+            const salvo = JSON.parse(salvoRaw);
+            if (salvo && salvo.obs && metaEl) {
+              metaEl.textContent = salvo.obs;
+            }
+            if (salvo && salvo.resposta) {
+              renderDiagnostico(salvo.resposta);
+              return;
+            }
+            if (salvo && salvo.erro) {
+              mostrarErro(salvo.erro);
+              return;
+            }
+          }
+          mostrarErro("Nenhum diagnóstico encontrado. Volte para a tela inicial, grave o áudio e clique em Analisar.");
+        } catch (err) {
+          mostrarErro("Erro ao abrir diagnóstico: " + err.message);
+        }
+      }
+
+      iniciar();
+    })();
+  </script>
+</body>
+</html>

@@ -112,6 +112,10 @@ def ping():
     return jsonify({"status": "ok"}), 200
 
 
+@app.route("/diagnostico", methods=["GET"])
+def diagnostico():
+    return render_template("diagnostico.html")
+
 @app.route("/")
 def index():
     return render_template("index.html")
