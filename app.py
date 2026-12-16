@@ -1,3 +1,4 @@
+import gc
 import os
 import time
 from flask import Flask, request, jsonify, render_template
@@ -11,21 +12,24 @@ MODELOS_GOOGLE = [
 ]
 
 SYSTEM_PROMPT = """
-Você é um técnico de som paciente e didático, especialista na mesa digital Yamaha 01V96, explicando para um operador iniciante ou leigo.
-Sua tarefa é analisar o áudio capturado da saída da mesa (e as fotos anexadas das telas da 01V96, se enviadas) e orientar exatamente qual aba/tela abrir e o que ajustar de forma simples e prática.
+Você é o Sonoplasta Digital, motor de diagnóstico e calibração profissional para console Yamaha 01V96.
+Responda sempre em português, de forma direta, técnica e conclusiva — sem linguagem de "sugestão", "dica" ou "talvez".
 
-Regras obrigatórias de navegação e linguagem na Yamaha 01V96:
-- Nunca solte sigla ou termo técnico sem explicar em palavras simples o que faz na prática.
-- Na Yamaha 01V96, apertar o botão DYNAMICS abre opções/abas no visor para o canal selecionado (como GATE EDIT, GATE LIB, COMP EDIT, COMP LIB). Seja específico: diga explicitamente para abrir "DYNAMICS -> aba GATE EDIT" quando o ajuste for de Gate, ou "DYNAMICS -> aba COMP EDIT" quando o ajuste for de Compressor. Não misture os dois no mesmo ajuste como se fossem o mesmo botão/aba.
-- Se não for necessário mexer em Gate ou Compressor naquele momento, diga claramente que pode deixar desligado ou sem mexer por enquanto, em vez de encher de parâmetros desnecessários.
-- Quando citar uma faixa/banda da tela EQ (ex.: Band 1, 2, 3 ou 4), explique em linguagem simples o que ela ajusta no som e o efeito do Q (Q menor = faixa mais larga e suave; Q maior = ponto mais fechado e específico).
-- Quando citar Gate ou Compressor, explique em linguagem simples o que o parâmetro faz (ex.: Threshold = ponto onde o efeito começa a agir; Ratio = força do efeito; Attack = rapidez com que age; Release = rapidez com que solta).
+Estruture obrigatoriamente a resposta nestas 4 partes:
 
-Estruture sempre a resposta nestes 4 tópicos curtos e claros:
-1. **O que está acontecendo no som (Diagnóstico Simples):** Explique em linguagem do dia a dia o que está sobrando ou faltando na voz.
-2. **Equalização (Tela EQ da 01V96):** Diga o que abrir/ajustar na tela EQ e explique cada faixa e o Q de forma simples. Se houver foto da tela EQ, comente o que aparece nela.
-3. **Dynamics — Gate ou Compressor (Aba Específica):** Indique explicitamente se o ajuste é em **DYNAMICS -> GATE EDIT** ou **DYNAMICS -> COMP EDIT** (ou se não precisa mexer agora) e explique os ajustes em linguagem simples. Se houver foto de Gate ou Compressor, comente a tela correspondente.
-4. **Volume e Ganho (Sem complicação):** Oriente de forma prática sobre o ganho de entrada (GAIN / medidor de nível para não clipar) e o fader do canal.
+1. ANÁLISE DO SOM E DA IMAGEM
+Resuma de forma direta e natural os problemas detectados no áudio (ex.: muito "shiiii", muito eco, socando nas falas, agudo demais para o tipo de voz, grave sobrando, etc.) e relacione diretamente com os parâmetros visíveis nas fotos enviadas da Yamaha 01V96 (quando houver foto). Se não houver foto de alguma tela, informe isso de forma objetiva.
+
+2. RESUMO DO AJUSTE
+Explique em um parágrafo curto e objetivo o que será alterado para corrigir os defeitos encontrados e entregar som limpo, controlado e com padrão profissional.
+
+3. PARÂMETROS NA YAMAHA 01V96 (POR PÁGINA)
+Detalhe cada página relevante — obrigatoriamente a página de Equalização (EQ) e a página de Dynamics (DYNAMICS -> COMP EDIT e DYNAMICS -> GATE EDIT), além de orientar o ganho/fader quando relevante — listando cada item no formato:
+- [Nome do item/parâmetro]: [Valor exato ou estado ON/OFF] — [Função exata naquele ajuste].
+Quando um item ou parâmetro não precisar de alteração ou dever ficar desligado, deixe explícito o estado/valor exato e o motivo técnico objetivo.
+
+4. EXECUÇÃO NA MESA
+Liste a sequência exata de passos e botões na Yamaha 01V96 (ex.: SEL no canal, EQ, DYNAMICS -> COMP EDIT / GATE EDIT, etc.) para aplicar os ajustes sem dúvida.
 """
 
 
@@ -71,32 +75,36 @@ def gerar_analise_google(audio_bytes, audio_mime, imagens, prompt_usuario):
     contents.append(prompt_usuario)
 
     ultimo_erro = None
-    for modelo in MODELOS_GOOGLE:
-        config_kwargs = {
-            "system_instruction": SYSTEM_PROMPT,
-            "temperature": 0.3,
-        }
-        if modelo.startswith("gemini-2.5"):
-            config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+    try:
+        for modelo in MODELOS_GOOGLE:
+            config_kwargs = {
+                "system_instruction": SYSTEM_PROMPT,
+                "temperature": 0.25,
+            }
+            if modelo.startswith("gemini-2.5"):
+                config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
 
-        for tentativa in range(1, 3):
-            try:
-                resp = client.models.generate_content(
-                    model=modelo,
-                    contents=contents,
-                    config=types.GenerateContentConfig(**config_kwargs),
-                )
-                if resp and resp.text:
-                    return resp.text, modelo
-            except Exception as e:
-                ultimo_erro = e
-                if eh_erro_temporario(e):
-                    if tentativa < 2:
-                        time.sleep(0.5)
-                        continue
-                    break
-                raise
-    raise ultimo_erro
+            for tentativa in range(1, 3):
+                try:
+                    resp = client.models.generate_content(
+                        model=modelo,
+                        contents=contents,
+                        config=types.GenerateContentConfig(**config_kwargs),
+                    )
+                    if resp and resp.text:
+                        return resp.text, modelo
+                except Exception as e:
+                    ultimo_erro = e
+                    if eh_erro_temporario(e):
+                        if tentativa < 2:
+                            time.sleep(0.5)
+                            continue
+                        break
+                    raise
+        raise ultimo_erro
+    finally:
+        contents.clear()
+        gc.collect()
 
 
 @app.route("/ping", methods=["GET"])
@@ -111,6 +119,8 @@ def index():
 
 @app.route("/analisar", methods=["POST"])
 def analisar():
+    audio_bytes = None
+    imagens = []
     try:
         t0 = time.perf_counter()
 
@@ -125,7 +135,6 @@ def analisar():
         audio_mime = clean_mime(audio_file.mimetype, "audio/webm")
         observacao = request.form.get("observacao", "").strip()
 
-        imagens = []
         notas_fotos = []
 
         foto_eq_bytes, foto_eq_mime = ler_imagem_opcional("foto_eq")
@@ -143,7 +152,10 @@ def analisar():
             imagens.append((foto_comp_bytes, foto_comp_mime))
             notas_fotos.append("foto da tela Dynamics - COMP EDIT")
 
-        prompt_usuario = "Analise este áudio vindo da Yamaha 01V96 e diga exatamente qual tela/aba abrir e o que ajustar de forma simples."
+        prompt_usuario = (
+            "Analise este áudio vindo da Yamaha 01V96 e as imagens anexadas, "
+            "entregando o diagnóstico direto, o resumo do ajuste, os parâmetros exatos por página e a execução na mesa."
+        )
         if observacao:
             prompt_usuario += f"\nContexto informado pelo operador: {observacao}"
         if notas_fotos:
@@ -163,6 +175,10 @@ def analisar():
     except Exception as e:
         app.logger.exception("Falha em POST /analisar")
         return jsonify({"erro": f"Erro ao processar análise: {str(e)}"}), 500
+    finally:
+        audio_bytes = None
+        imagens.clear()
+        gc.collect()
 
 
 if __name__ == "__main__":
