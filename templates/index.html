@@ -1346,7 +1346,7 @@
 
         iniciarVisualizacao(stream);
 
-        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder = new MediaRecorder(stream, { audioBitsPerSecond: 64000 });
         mediaRecorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) chunks.push(e.data);
         };
@@ -1562,7 +1562,11 @@
           errorBox.style.display = "block";
           setStatus("", "Status: Erro na Análise", "Verifique a mensagem abaixo e tente novamente.");
         } else {
-          resultBody.innerHTML = formatarMarkdownSimples(data.resposta);
+          if (typeof window.renderizarRespostaEmEtapas === "function") {
+            window.renderizarRespostaEmEtapas(data.resposta, resultBody);
+          } else {
+            resultBody.innerHTML = formatarMarkdownSimples(data.resposta);
+          }
           resultCard.style.display = "block";
           salvarHistorico(obsVal, data.resposta);
           setStatus("", "Status: Análise Concluída", "Confira as recomendações abaixo para ajustar na Yamaha 01V96.");
